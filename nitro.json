@@ -1,38 +1,17 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
   "cxxNamespace": [
     "nitrogooglesignin"
   ],
-  "ios": {
-    "iosModuleName": "NitroGoogleSignin"
+  "apple": {
+    "moduleName": "NitroGoogleSignin"
   },
   "android": {
-    "androidNamespace": [
+    "namespace": [
       "nitrogooglesignin"
     ],
-    "androidCxxLibName": "NitroGoogleSignin"
-  },
-  "autolinking": {
-    "NitroGoogleSignin": {
-      "ios": {
-        "language": "swift",
-        "implementationClassName": "HybridNitroGoogleSignin"
-      },
-      "android": {
-        "language": "kotlin",
-        "implementationClassName": "HybridNitroGoogleSignin"
-      }
-    },
-    "GoogleSignInButton": {
-      "ios": {
-        "language": "swift",
-        "implementationClassName": "HybridGoogleSignInButton"
-      },
-      "android": {
-        "language": "kotlin",
-        "implementationClassName": "HybridGoogleSignInButton"
-      }
-    }
+    "cxxLibName": "NitroGoogleSignin"
   },
   "ignorePaths": [
     "**/node_modules"

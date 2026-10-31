@@ -1,16 +1,14 @@
-import { NitroModules } from 'react-native-nitro-modules'
-import type {
-  GetTokensResponse,
+import {
   NitroGoogleSignin,
-  OneTapAuthorizationResult,
-  OneTapConfigureParams,
-  OneTapResponse,
-  OneTapSuccessData,
+  type GetTokensResponse,
+  type OneTapAuthorizationResult,
+  type OneTapConfigureParams,
+  type OneTapResponse,
+  type OneTapSuccessData,
 } from './specs/nitro-google-signin.nitro'
 import { bridged, toGoogleSignInError } from './types'
 
-const hybrid =
-  NitroModules.createHybridObject<NitroGoogleSignin>('NitroGoogleSignin')
+const hybrid = new NitroGoogleSignin()
 
 /**
  * Universal (One Tap) Google Sign-In for React Native on iOS and Android.

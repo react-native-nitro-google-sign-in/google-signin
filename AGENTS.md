@@ -16,9 +16,9 @@ Skill path: `skills/react-native-nitro-google-signin/` (`SKILL.md`, `reference.m
 ## Package
 
 - **npm:** `react-native-nitro-google-signin`
-- **Peer:** `react-native-nitro-modules` ≥ 0.36 (required); see `compatibility.json`. The error `code` is parsed from the text Nitro passes on (Android: fbjni `Throwable.toString()` plus stack trace; iOS: `String(describing:)`); if that changes, errors arrive without a code, never a crash
+- **Peer:** `react-native-nitro-modules` and `nitro-core` 1.0 alpha (required); see `compatibility.json`. The error `code` is parsed from the text Nitro passes on (Android: fbjni `Throwable.toString()` plus stack trace; iOS: `String(describing:)`); if that changes, errors arrive without a code, never a crash
 - **API:** `GoogleOneTapSignIn`
-- **RN:** ≥ 0.76 · **Platforms:** Android, iOS · **Expo:** dev client only
+- **RN:** ≥ 0.88 · **Platforms:** Android, iOS (iOS builds with Swift Package Manager) · **Expo:** dev client only
 
 ## When editing this repo
 

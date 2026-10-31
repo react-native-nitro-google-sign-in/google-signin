@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "classes": {
+    "GoogleSignInButton": {
+      "android": {
+        "implementation": {
+          "className": "HybridGoogleSignInButton"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridGoogleSignInButton"
+        },
+        "language": "swift"
+      }
+    },
+    "NitroGoogleSignin": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroGoogleSignin"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroGoogleSignin"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, Apple, type HybridObject } from 'nitro-core'
 
 /** Discriminator for {@link OneTapResponse}. */
 export type OneTapResponseType =
@@ -133,8 +133,10 @@ export interface OneTapAuthorizationResult {
 }
 
 /** Nitro hybrid backing {@link GoogleOneTapSignIn}. */
-export interface NitroGoogleSignin
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@Apple({ language: 'swift', implementation: { className: 'HybridNitroGoogleSignin' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridNitroGoogleSignin' } })
+export declare class NitroGoogleSignin extends HybridObject {
+  constructor()
   configure(params: OneTapConfigureParams): void
   checkPlayServices(showErrorResolutionDialog?: boolean): Promise<void>
   signIn(): Promise<OneTapResponse>
@@ -189,3 +191,5 @@ export interface NitroGoogleSignin
    */
   revokeAccess(emailOrUniqueId: string): Promise<void>
 }
+
+export * from '#nitro/NitroGoogleSignin'

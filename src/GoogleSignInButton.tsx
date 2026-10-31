@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
 import type { ViewProps } from 'react-native'
-import { callback } from 'react-native-nitro-modules'
 import {
   GoogleSignInButtonHost,
   type GoogleSignInButtonRef,
@@ -10,18 +9,18 @@ import {
   type GoogleSignInButtonSignInBehavior,
 } from './hooks/useGoogleSignInFromButton'
 import type { OneTapSuccessData } from './specs/nitro-google-signin.nitro'
-import type {
-  GoogleSignInButtonNativeSize,
-  GoogleSignInButtonViewProps,
-} from './specs/GoogleSignInButton.nitro'
+import type { GoogleSignInButtonNativeSize } from './specs/GoogleSignInButton.nitro'
+import type { GoogleSignInButtonViewProps } from './GoogleSignInButtonHost'
 
 export type {
   GoogleSignInButtonColorScheme,
   GoogleSignInButtonContentAlignment,
   GoogleSignInButtonNativeSize,
+} from './specs/GoogleSignInButton.nitro'
+export type {
   GoogleSignInButtonViewMethods,
   GoogleSignInButtonViewProps,
-} from './specs/GoogleSignInButton.nitro'
+} from './GoogleSignInButtonHost'
 
 export type { GoogleSignInButtonSignInBehavior } from './hooks/useGoogleSignInFromButton'
 
@@ -122,18 +121,9 @@ export function GoogleSignInButton({
     await onPress?.()
   }, [builtInSignIn.onPress, disabled, loading, onPress, usesBuiltInSignIn])
 
-  const nativeOnPress = useMemo(
-    () =>
-      callback(() => {
-        void handlePress()
-      }),
-    [handlePress],
-  )
-
-  const nativeHybridRef = useMemo(
-    () => (hybridRef != null ? callback(hybridRef) : undefined),
-    [hybridRef],
-  )
+  const nativeOnPress = useCallback(() => {
+    void handlePress()
+  }, [handlePress])
 
   const intrinsicStyle = useMemo(
     () => getGoogleSignInButtonIntrinsicStyle(size),
@@ -148,7 +138,7 @@ export function GoogleSignInButton({
       contentAlignment={contentAlignment}
       disabled={disabled || loading}
       onPress={nativeOnPress}
-      {...(nativeHybridRef != null ? { hybridRef: nativeHybridRef } : {})}
+      {...(hybridRef != null ? { hybridRef } : {})}
     />
   )
 }

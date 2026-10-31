@@ -1,18 +1,18 @@
 {
   "name": "react-native-nitro-google-signin",
   "version": "2.3.1",
-  "description": "Google Sign-In and One Tap for React Native and Expo — OAuth 2.0 / OpenID Connect with Android Credential Manager and Google Sign-In SDK (iOS). Powered by Nitro Modules.",
-  "main": "./lib/commonjs/index.js",
-  "module": "./lib/module/index.js",
-  "types": "./lib/typescript/src/index.d.ts",
-  "react-native": "src/index",
+  "description": "Google Sign-In and One Tap for React Native and Expo \u2014 OAuth 2.0 / OpenID Connect with Android Credential Manager and Google Sign-In SDK (iOS). Powered by Nitro Modules.",
+  "main": "lib/index",
+  "module": "lib/index",
+  "types": "lib/index.d.ts",
+  "react-native": "lib/index",
   "source": "src/index",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "clean": "git clean -dfX",
     "release": "semantic-release",
-    "build": "bun run typecheck && bob build",
+    "build": "bun run typecheck && tsc --noEmit false",
     "codegen": "nitrogen --logLevel=\"debug\" && bun run build && node post-script.js",
     "validate-compatibility": "bun ./scripts/validate-compatibility.js"
   },
@@ -44,7 +44,6 @@
     "react-native.config.js",
     "lib",
     "nitrogen",
-    "cpp",
     "nitro.json",
     "android/build.gradle",
     "android/consumer-rules.pro",
@@ -52,11 +51,12 @@
     "android/gradle.properties",
     "android/CMakeLists.txt",
     "android/src",
-    "ios/**/*.h",
-    "ios/**/*.m",
-    "ios/**/*.mm",
-    "ios/**/*.cpp",
-    "ios/**/*.swift",
+    "apple/**/*.h",
+    "apple/**/*.m",
+    "apple/**/*.mm",
+    "apple/**/*.cpp",
+    "apple/**/*.swift",
+    "Package.swift",
     "app.plugin.js",
     "plugin",
     "*.podspec",
@@ -102,15 +102,15 @@
     "@types/bun": "^1.4.3",
     "@types/jest": "^29.5.12",
     "@types/react": "19.2.0",
-    "nitrogen": "0.37.1",
+    "nitrogen": "1.0.0-alpha.nightly.105.g69d365fc9b18",
     "react": "19.2.3",
-    "react-native": "0.87.0",
-    "react-native-builder-bob": "^0.40.18",
-    "react-native-nitro-modules": "0.37.1",
+    "react-native": "0.88.1",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.105.g69d365fc9b18",
     "semver": "^7.7.3",
     "conventional-changelog-conventionalcommits": "^9.1.0",
     "semantic-release": "^25.0.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "nitro-core": "1.0.0-alpha.nightly.105.g69d365fc9b18"
   },
   "dependencies": {
     "@expo/config-plugins": ">=9.0.0"
@@ -118,8 +118,9 @@
   "peerDependencies": {
     "expo": ">=49.0.0",
     "react": "*",
-    "react-native": ">=0.76",
-    "react-native-nitro-modules": ">=0.36.0"
+    "react-native": ">=0.88.0",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.105.g69d365fc9b18",
+    "nitro-core": "1.0.0-alpha.nightly.105.g69d365fc9b18"
   },
   "peerDependenciesMeta": {
     "expo": {
@@ -166,21 +167,16 @@
     "useTabs": false,
     "semi": false
   },
-  "react-native-builder-bob": {
-    "source": "src",
-    "output": "lib",
-    "targets": [
-      "commonjs",
-      "module",
-      [
-        "typescript",
-        {
-          "project": "tsconfig.build.json"
-        }
-      ]
-    ]
-  },
   "patchedDependencies": {
     "expo-modules-jsi@57.1.0": "patches/expo-modules-jsi@57.1.0.patch"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "swiftpmConfig": {
+    "name": "NitroGoogleSignin",
+    "dependencies": [
+      "react-native-nitro-modules"
+    ]
   }
 }
