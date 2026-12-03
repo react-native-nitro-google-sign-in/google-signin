@@ -6,6 +6,8 @@ module.exports = api => {
   return {
     presets: ['module:@react-native/babel-preset'],
     plugins: [
+      // The library's Nitro specs (aliased to src/) use @Apple/@Android decorators.
+      ['@babel/plugin-syntax-decorators', { version: '2023-11' }],
       [
         'module-resolver',
         {

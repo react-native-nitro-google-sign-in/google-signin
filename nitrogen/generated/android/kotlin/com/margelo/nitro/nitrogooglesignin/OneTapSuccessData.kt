@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrogooglesignin
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.NullType
 
 /**
@@ -31,24 +30,21 @@ data class OneTapSuccessData(
   @Keep
   val serverAuthCode: Variant_NullType_String?
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is OneTapSuccessData) return false
-    return Objects.deepEquals(this.user, other.user)
-      && Objects.deepEquals(this.scopes, other.scopes)
-      && Objects.deepEquals(this.idToken, other.idToken)
-      && Objects.deepEquals(this.serverAuthCode, other.serverAuthCode)
+    return this.user == other.user
+      && this.scopes.contentDeepEquals(other.scopes)
+      && this.idToken == other.idToken
+      && (this.serverAuthCode == null && other.serverAuthCode == null || this.serverAuthCode != null && other.serverAuthCode != null && this.serverAuthCode == other.serverAuthCode)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      user,
-      scopes,
-      idToken,
-      serverAuthCode
-    ).contentDeepHashCode()
+    var result = this.user.hashCode()
+    result = 31 * result + this.scopes.contentDeepHashCode()
+    result = 31 * result + this.idToken.hashCode()
+    result = 31 * result + (if (this.serverAuthCode != null) this.serverAuthCode.hashCode() else 0)
+    return result
   }
 
   companion object {

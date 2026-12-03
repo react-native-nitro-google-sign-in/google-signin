@@ -103,13 +103,13 @@ namespace margelo::nitro::nitrogooglesignin {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JGoogleSignInButtonContentAlignment>> /* contentAlignment */)>("setContentAlignment");
     __method(_javaPart, CxxPart::getClass(), contentAlignment);
   }
-  jni::local_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart> JHybridGoogleSignInButtonSpec::getOnPress() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>()>("getOnPress_cxx");
+  jni::local_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>> JHybridGoogleSignInButtonSpec::getOnPress() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>()>("getOnPress");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridGoogleSignInButtonSpec::setOnPress(const jni::local_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>& onPress) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart> /* onPress */)>("setOnPress_cxx");
+  void JHybridGoogleSignInButtonSpec::setOnPress(const jni::local_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>& onPress) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>> /* onPress */)>("setOnPress");
     __method(_javaPart, CxxPart::getClass(), onPress);
   }
 

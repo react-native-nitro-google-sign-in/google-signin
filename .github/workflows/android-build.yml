@@ -7,10 +7,10 @@ on:
   push:
     branches:
       - main
+      - next
     paths:
       - '.github/workflows/android-build.yml'
       - 'example/android/**'
-      - 'example-expo/**'
       - 'nitrogen/generated/shared/**'
       - 'nitrogen/generated/android/**'
       - 'cpp/**'
@@ -22,7 +22,6 @@ on:
     paths:
       - '.github/workflows/android-build.yml'
       - 'example/android/**'
-      - 'example-expo/**'
       - '**/nitrogen/generated/shared/**'
       - '**/nitrogen/generated/android/**'
       - 'cpp/**'
@@ -48,13 +47,7 @@ jobs:
             android-dir: example/android
             prepare: |
               cp example/ci/.env example/.env
-          - label: expo
-            android-dir: example-expo/android
-            prepare: |
-              cp example-expo/ci/GoogleService-Info.plist example-expo/GoogleService-Info.plist
-              cp example-expo/ci/google-services.json example-expo/google-services.json
-              cp example-expo/ci/.env example-expo/.env
-              cd example-expo && bunx expo prebuild --platform android
+              cd example && node scripts/env.js
     steps:
       - uses: actions/checkout@v7
       - name: Setup Node.js

@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrogooglesignin
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.NullType
 
 /**
@@ -37,28 +36,25 @@ data class OneTapUser(
   @Keep
   val photo: Variant_NullType_String?
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is OneTapUser) return false
-    return Objects.deepEquals(this.id, other.id)
-      && Objects.deepEquals(this.email, other.email)
-      && Objects.deepEquals(this.name, other.name)
-      && Objects.deepEquals(this.givenName, other.givenName)
-      && Objects.deepEquals(this.familyName, other.familyName)
-      && Objects.deepEquals(this.photo, other.photo)
+    return this.id == other.id
+      && (this.email == null && other.email == null || this.email != null && other.email != null && this.email == other.email)
+      && (this.name == null && other.name == null || this.name != null && other.name != null && this.name == other.name)
+      && (this.givenName == null && other.givenName == null || this.givenName != null && other.givenName != null && this.givenName == other.givenName)
+      && (this.familyName == null && other.familyName == null || this.familyName != null && other.familyName != null && this.familyName == other.familyName)
+      && (this.photo == null && other.photo == null || this.photo != null && other.photo != null && this.photo == other.photo)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      id,
-      email,
-      name,
-      givenName,
-      familyName,
-      photo
-    ).contentDeepHashCode()
+    var result = this.id.hashCode()
+    result = 31 * result + (if (this.email != null) this.email.hashCode() else 0)
+    result = 31 * result + (if (this.name != null) this.name.hashCode() else 0)
+    result = 31 * result + (if (this.givenName != null) this.givenName.hashCode() else 0)
+    result = 31 * result + (if (this.familyName != null) this.familyName.hashCode() else 0)
+    result = 31 * result + (if (this.photo != null) this.photo.hashCode() else 0)
+    return result
   }
 
   companion object {

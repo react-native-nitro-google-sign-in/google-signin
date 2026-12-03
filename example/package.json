@@ -8,28 +8,32 @@
     "lint": "eslint .",
     "start": "react-native start --reset-cache --port 8081",
     "test": "jest",
-    "pod": "bundle install && bundle exec pod install --project-directory=ios"
+    "env": "node scripts/env.js",
+    "prestart": "node scripts/env.js",
+    "preios": "node scripts/env.js",
+    "preandroid": "node scripts/env.js"
   },
   "dependencies": {
     "react": "19.2.3",
-    "react-native": "0.87.0",
-    "@react-native/new-app-screen": "0.87.0",
-    "react-native-safe-area-context": "^5.8.1",
-    "react-native-config": "^1.6.1",
-    "react-native-nitro-modules": "0.37.1"
+    "react-native": "0.88.1",
+    "@react-native/new-app-screen": "0.88.1",
+    "react-native-safe-area-context": "^5.11.0",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@babel/plugin-syntax-decorators": "^7.25.0",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
     "@react-native-community/cli-platform-ios": "20.2.0",
-    "@react-native/babel-preset": "0.87.0",
-    "@react-native/eslint-config": "0.87.0",
-    "@react-native/jest-preset": "0.87.0",
-    "@react-native/metro-config": "0.87.0",
-    "@react-native/typescript-config": "0.87.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/eslint-config": "0.88.1",
+    "@react-native/jest-preset": "0.88.1",
+    "@react-native/metro-config": "0.88.1",
+    "@react-native/typescript-config": "0.88.1",
     "@types/jest": "^29.5.13",
     "babel-plugin-module-resolver": "^5.0.2"
   },

@@ -56,17 +56,9 @@ sealed class Variant_NullType_OneTapSuccessData private constructor(@DoNotStrip 
     @JvmName("createFirst")
     @DoNotStrip
     fun create(value: NullType): Variant_NullType_OneTapSuccessData = First(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_0(value: NullType): Variant_NullType_OneTapSuccessData = First(value)
     @JvmStatic
     @JvmName("createSecond")
     @DoNotStrip
     fun create(value: OneTapSuccessData): Variant_NullType_OneTapSuccessData = Second(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_1(value: OneTapSuccessData): Variant_NullType_OneTapSuccessData = Second(value)
   }
 }

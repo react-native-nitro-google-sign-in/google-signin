@@ -7,13 +7,16 @@
 
 #pragma once
 
+#include <NitroModules/ReactNativeCore.hpp>
 #include <NitroModules/ReactProp.hpp>
 #include <NitroModules/ViewComponentDescriptor.hpp>
 #include <NitroModules/ViewPropsHolderState.hpp>
+#if __has_include(<React/View.h>)
+#include <React/View.h>
+#else
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
 #include <react/renderer/components/view/ViewProps.h>
-#include <react/renderer/core/PropsParserContext.h>
-#include <react/renderer/core/RawProps.h>
+#endif
 
 #include <string>
 
@@ -58,7 +61,7 @@ namespace margelo::nitro::nitrogooglesignin::views {
     nitro::ReactProp<jni::alias_ref<JGoogleSignInButtonNativeSize>> size;
     nitro::ReactProp<jboolean> disabled;
     nitro::ReactProp<jni::alias_ref<JOptional<JGoogleSignInButtonContentAlignment>>> contentAlignment;
-    nitro::ReactProp<jni::global_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>> onPress;
+    nitro::ReactProp<jni::global_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>> onPress;
     nitro::ReactProp<std::optional<Callback<void(const std::shared_ptr<HybridObject>& /* ref */)>>> hybridRef;
 
     [[nodiscard]]

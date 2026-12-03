@@ -120,8 +120,7 @@ abstract class HybridNitroGoogleSigninSpec: HybridObject() {
     @DoNotStrip
     @Keep
     private fun constructor_cxx(): HybridNitroGoogleSigninSpec {
-      val __result = HybridNitroGoogleSignin.constructor()
-      return __result
+      return HybridNitroGoogleSignin.constructor()
     }
   }
 }

@@ -20,7 +20,7 @@ import com.margelo.nitro.nitrogooglesignin.HybridGoogleSignInButton
 /**
  * Represents the React Native `ViewManager` for the "GoogleSignInButton" Nitro HybridView.
  */
-public class HybridGoogleSignInButtonManager: SimpleViewManager<View>() {
+public open class HybridGoogleSignInButtonManager: SimpleViewManager<View>() {
   /**
    * Represents the View and its last state snapshot (mutable)
    */

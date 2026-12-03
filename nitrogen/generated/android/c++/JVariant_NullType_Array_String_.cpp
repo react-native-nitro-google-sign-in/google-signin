@@ -22,7 +22,7 @@ namespace margelo::nitro::nitrogooglesignin {
   }
 
   jni::local_ref<JVariant_NullType_Array_String_> JVariant_NullType_Array_String__impl::First::create(jni::alias_ref<JNull> value) {
-    static const auto method = JVariant_NullType_Array_String_::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_Array_String_>(jni::alias_ref<JNull>)>("fromCpp_0");
+    static const auto method = JVariant_NullType_Array_String_::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_Array_String_>(jni::alias_ref<JNull>)>("createFirst");
     return method(JVariant_NullType_Array_String_::javaClassStatic(), value);
   }
 
@@ -32,7 +32,7 @@ namespace margelo::nitro::nitrogooglesignin {
   }
 
   jni::local_ref<JVariant_NullType_Array_String_> JVariant_NullType_Array_String__impl::Second::create(jni::alias_ref<jni::JArrayClass<jni::JString>> value) {
-    static const auto method = JVariant_NullType_Array_String_::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_Array_String_>(jni::alias_ref<jni::JArrayClass<jni::JString>>)>("fromCpp_1");
+    static const auto method = JVariant_NullType_Array_String_::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_Array_String_>(jni::alias_ref<jni::JArrayClass<jni::JString>>)>("createSecond");
     return method(JVariant_NullType_Array_String_::javaClassStatic(), value);
   }
 

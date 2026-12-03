@@ -53,19 +53,11 @@ abstract class HybridGoogleSignInButtonSpec: HybridView() {
   @set:Keep
   abstract var contentAlignment: GoogleSignInButtonContentAlignment?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var onPress: Callback<() -> Unit>
-
-  @DoNotStrip
-  @Keep
-  private fun getOnPress_cxx(): Callback_void {
-    return Callback_void.fromKotlin(this.onPress)
-  }
-
-  @DoNotStrip
-  @Keep
-  private fun setOnPress_cxx(value: Callback_void): Unit {
-    this.onPress = value
-  }
 
   // Methods
 

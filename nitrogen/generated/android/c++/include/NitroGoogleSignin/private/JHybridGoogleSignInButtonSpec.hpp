@@ -74,8 +74,8 @@ namespace margelo::nitro::nitrogooglesignin {
     void setDisabled(jboolean disabled);
     jni::local_ref<JOptional<JGoogleSignInButtonContentAlignment>> getContentAlignment();
     void setContentAlignment(const jni::local_ref<JOptional<JGoogleSignInButtonContentAlignment>>& contentAlignment);
-    jni::local_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart> getOnPress();
-    void setOnPress(const jni::local_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>& onPress);
+    jni::local_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>> getOnPress();
+    void setOnPress(const jni::local_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>& onPress);
 
   public:
     // Methods

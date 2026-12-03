@@ -89,7 +89,7 @@ void JHybridGoogleSignInButtonStateUpdater::updateViewProps(jni::alias_ref<jni::
     if (oldProps == nullptr
           ? newProps->onPress.isProvided()
           : !newProps->onPress.hasSameValue(oldProps->onPress)) {
-      static const auto __setter = JHybridGoogleSignInButtonSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>)>("setOnPress_cxx");
+      static const auto __setter = JHybridGoogleSignInButtonSpec::CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>)>("setOnPress");
       __setter(javaView, JHybridGoogleSignInButtonSpec::CxxPart::getClass(), newProps->onPress.get().get());
     }
 

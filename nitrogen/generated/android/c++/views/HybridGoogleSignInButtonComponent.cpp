@@ -26,7 +26,7 @@ namespace margelo::nitro::nitrogooglesignin::views {
     size(nitro::ReactProp<jni::alias_ref<JGoogleSignInButtonNativeSize>>::fromRawValue("GoogleSignInButton", "size", rawProps, sourceProps.size)),
     disabled(nitro::ReactProp<jboolean>::fromRawValue("GoogleSignInButton", "disabled", rawProps, sourceProps.disabled)),
     contentAlignment(nitro::ReactProp<jni::alias_ref<JOptional<JGoogleSignInButtonContentAlignment>>>::fromRawValue("GoogleSignInButton", "contentAlignment", rawProps, sourceProps.contentAlignment)),
-    onPress(nitro::ReactProp<jni::global_ref<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>::fromRawValue("GoogleSignInButton", "onPress", rawProps, sourceProps.onPress)),
+    onPress(nitro::ReactProp<jni::global_ref<JCallback<margelo::nitro::nitrogooglesignin::JCallback_void::JavaPart>>>::fromRawValue("GoogleSignInButton", "onPress", rawProps, sourceProps.onPress)),
     hybridRef(nitro::ReactProp<std::optional<Callback<void(const std::shared_ptr<HybridObject>& /* ref */)>>>::fromRawValue("GoogleSignInButton", "hybridRef", rawProps, sourceProps.hybridRef)) {
 #ifdef ANDROID
     nitro::RawPropsCompat::initializeDynamicProps(*this, sourceProps, rawProps, filterObjectKeys);

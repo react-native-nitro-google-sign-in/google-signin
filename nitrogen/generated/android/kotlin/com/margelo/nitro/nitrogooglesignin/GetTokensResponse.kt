@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrogooglesignin
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -25,20 +24,17 @@ data class GetTokensResponse(
   @Keep
   val accessToken: String
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is GetTokensResponse) return false
-    return Objects.deepEquals(this.idToken, other.idToken)
-      && Objects.deepEquals(this.accessToken, other.accessToken)
+    return this.idToken == other.idToken
+      && this.accessToken == other.accessToken
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      idToken,
-      accessToken
-    ).contentDeepHashCode()
+    var result = this.idToken.hashCode()
+    result = 31 * result + this.accessToken.hashCode()
+    return result
   }
 
   companion object {

@@ -7,47 +7,31 @@ on:
   push:
     branches:
       - main
+      - next
     paths:
       - '.github/workflows/ios-build.yml'
       - 'example/ios/**'
-      - 'example/Gemfile'
-      - 'example/Gemfile.lock'
-      - 'example-expo/**'
-      - 'plugin/**'
-      - 'app.plugin.js'
-      - 'patches/**'
       - '**/nitrogen/generated/shared/**'
-      - '**/nitrogen/generated/ios/**'
+      - '**/nitrogen/generated/apple/**'
       - 'cpp/**'
-      - 'ios/**'
-      - '**/Podfile.lock'
+      - 'apple/**'
+      - 'Package.swift'
       - '**/bun.lock'
-      - '**/*.podspec'
       - '**/react-native.config.js'
       - '**/nitro.json'
   pull_request:
     paths:
       - '.github/workflows/ios-build.yml'
       - 'example/ios/**'
-      - 'example/Gemfile'
-      - 'example/Gemfile.lock'
-      - 'example-expo/**'
-      - 'plugin/**'
-      - 'app.plugin.js'
-      - 'patches/**'
       - '**/nitrogen/generated/shared/**'
-      - '**/nitrogen/generated/ios/**'
+      - '**/nitrogen/generated/apple/**'
       - 'cpp/**'
-      - 'ios/**'
-      - '**/Podfile.lock'
+      - 'apple/**'
+      - 'Package.swift'
       - '**/bun.lock'
-      - '**/*.podspec'
       - '**/react-native.config.js'
       - '**/nitro.json'
   workflow_dispatch:
-
-env:
-  USE_CCACHE: 1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -55,24 +39,8 @@ concurrency:
 
 jobs:
   build:
-    name: Build iOS (${{ matrix.label }})
+    name: Build iOS (bare)
     runs-on: macOS-26
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: bare
-            ios-dir: example/ios
-            workspace: NitroGoogleSigninExample.xcworkspace
-            scheme: NitroGoogleSigninExample
-            use-bundler: true
-            cache-path: example/ios/Pods
-          - label: expo
-            ios-dir: example-expo/ios
-            workspace: NitroGoogleSignInExpo.xcworkspace
-            scheme: NitroGoogleSignInExpo
-            use-bundler: false
-            cache-path: example-expo/ios/Pods
     steps:
       - uses: actions/checkout@v7
 
@@ -90,87 +58,27 @@ jobs:
       - name: Install dependencies (bun)
         run: bun install
 
-      - name: Setup Ruby (bundle)
-        if: matrix.use-bundler
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-          bundler-cache: true
-          working-directory: example
-
       - name: Install xcpretty
         run: gem install xcpretty
 
-      - name: Cache CocoaPods (bare)
-        if: matrix.label == 'bare'
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ${{ matrix.cache-path }}
-          key: ${{ runner.os }}-pods-bare-${{ hashFiles('example/ios/Podfile.lock', 'example/package.json', 'bun.lock', 'NitroGoogleSignin.podspec') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-bare-
-            ${{ runner.os }}-pods-
-
-      - name: Cache CocoaPods (expo)
-        if: matrix.label == 'expo'
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ${{ matrix.cache-path }}
-          key: ${{ runner.os }}-pods-expo-${{ hashFiles('example-expo/package.json', 'bun.lock', 'patches/**', 'plugin/withNitroGoogleSignIn.js', 'NitroGoogleSignin.podspec') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-expo-
-            ${{ runner.os }}-pods-
-
-      - name: Prepare Bare Google config for CI
-        if: matrix.label == 'bare'
-        working-directory: example/ios
+      - name: Prepare Google config and env for CI
+        working-directory: example
         run: |
-          cp ../../example-expo/ci/GoogleService-Info.plist GoogleService-Info.plist
-
-      - name: Prepare Bare env for CI
-        if: matrix.label == 'bare'
-        run: cp example/ci/.env example/.env
-
-      - name: Generate iOS env config (bare)
-        if: matrix.label == 'bare'
-        working-directory: example/ios
-        run: |
-          RN_CONFIG_SCRIPT=$(cd .. && node -p "require('path').join(require('path').dirname(require.resolve('react-native-config/package.json')), 'ios/ReactNativeConfig/BuildXCConfig.rb')")
-          ruby "$RN_CONFIG_SCRIPT" .. tmp.xcconfig
-
-      - name: Install Pods (bare)
-        if: matrix.label == 'bare'
-        working-directory: example/ios
-        run: |
-          # Restored Pods cache can leave stale Local Podspecs (e.g. hermes-engine).
-          rm -rf "Pods/Local Podspecs"
-          bundle exec pod install --repo-update
-
-      - name: Prepare Expo Google config for CI
-        if: matrix.label == 'expo'
-        working-directory: example-expo
-        run: |
-          cp ci/GoogleService-Info.plist GoogleService-Info.plist
-          cp ci/google-services.json google-services.json
+          cp ../example-expo/ci/GoogleService-Info.plist ios/GoogleService-Info.plist
           cp ci/.env .env
+          node scripts/env.js
 
-      - name: Prebuild iOS (expo)
-        if: matrix.label == 'expo'
-        working-directory: example-expo
-        run: bunx expo prebuild --platform ios
+      - name: Generate Swift package setup
+        working-directory: example
+        run: npx react-native spm update --yes
 
       - name: Build App
-        working-directory: ${{ matrix.ios-dir }}
+        working-directory: example/ios
         run: |
           set -o pipefail && xcodebuild \
-            CC=clang CPLUSPLUS=clang++ LD=clang LDPLUSPLUS=clang++ \
-            -derivedDataPath build -UseModernBuildSystem=YES \
-            -workspace ${{ matrix.workspace }} \
-            -scheme ${{ matrix.scheme }} \
+            -derivedDataPath build/dd \
+            -project NitroGoogleSigninExample.xcodeproj \
+            -scheme NitroGoogleSigninExample \
             -sdk iphonesimulator \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \

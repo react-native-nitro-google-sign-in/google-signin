@@ -78,8 +78,8 @@ namespace margelo::nitro::nitrogooglesignin {
   }
 
   ::NitroGoogleSignin::Variant_NullType_OneTapSuccessData_cxx HybridNitroGoogleSigninSpecSwift::getCurrentUser() {
-    auto __result = withSwiftResult<::NitroGoogleSignin::Variant_NullType_OneTapSuccessData_cxx>([&](void* __outResult) {
-      return _swiftPart.getCurrentUser(__outResult);
+    auto __result = receiveSwiftResult<::NitroGoogleSignin::Variant_NullType_OneTapSuccessData_cxx>([&](const void* __onResult) {
+      return _swiftPart.getCurrentUser(__onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

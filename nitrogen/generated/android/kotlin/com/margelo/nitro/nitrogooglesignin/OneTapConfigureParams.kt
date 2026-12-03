@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrogooglesignin
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.NullType
 
 /**
@@ -40,30 +39,27 @@ data class OneTapConfigureParams(
   @Keep
   val autoSelectOnSignIn: Boolean?
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is OneTapConfigureParams) return false
-    return Objects.deepEquals(this.webClientId, other.webClientId)
-      && Objects.deepEquals(this.iosClientId, other.iosClientId)
-      && Objects.deepEquals(this.offlineAccess, other.offlineAccess)
-      && Objects.deepEquals(this.hostedDomain, other.hostedDomain)
-      && Objects.deepEquals(this.nonce, other.nonce)
-      && Objects.deepEquals(this.scopes, other.scopes)
-      && Objects.deepEquals(this.autoSelectOnSignIn, other.autoSelectOnSignIn)
+    return this.webClientId == other.webClientId
+      && (this.iosClientId == null && other.iosClientId == null || this.iosClientId != null && other.iosClientId != null && this.iosClientId == other.iosClientId)
+      && (this.offlineAccess == null && other.offlineAccess == null || this.offlineAccess != null && other.offlineAccess != null && this.offlineAccess == other.offlineAccess)
+      && (this.hostedDomain == null && other.hostedDomain == null || this.hostedDomain != null && other.hostedDomain != null && this.hostedDomain == other.hostedDomain)
+      && (this.nonce == null && other.nonce == null || this.nonce != null && other.nonce != null && this.nonce == other.nonce)
+      && (this.scopes == null && other.scopes == null || this.scopes != null && other.scopes != null && this.scopes == other.scopes)
+      && (this.autoSelectOnSignIn == null && other.autoSelectOnSignIn == null || this.autoSelectOnSignIn != null && other.autoSelectOnSignIn != null && this.autoSelectOnSignIn == other.autoSelectOnSignIn)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      webClientId,
-      iosClientId,
-      offlineAccess,
-      hostedDomain,
-      nonce,
-      scopes,
-      autoSelectOnSignIn
-    ).contentDeepHashCode()
+    var result = this.webClientId.hashCode()
+    result = 31 * result + (if (this.iosClientId != null) this.iosClientId.hashCode() else 0)
+    result = 31 * result + (if (this.offlineAccess != null) this.offlineAccess.hashCode() else 0)
+    result = 31 * result + (if (this.hostedDomain != null) this.hostedDomain.hashCode() else 0)
+    result = 31 * result + (if (this.nonce != null) this.nonce.hashCode() else 0)
+    result = 31 * result + (if (this.scopes != null) this.scopes.hashCode() else 0)
+    result = 31 * result + (if (this.autoSelectOnSignIn != null) this.autoSelectOnSignIn.hashCode() else 0)
+    return result
   }
 
   companion object {

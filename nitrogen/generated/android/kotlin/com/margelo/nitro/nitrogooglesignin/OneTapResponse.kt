@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrogooglesignin
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.NullType
 
 /**
@@ -25,20 +24,17 @@ data class OneTapResponse(
   @Keep
   val data: Variant_NullType_OneTapSuccessData?
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is OneTapResponse) return false
-    return Objects.deepEquals(this.type, other.type)
-      && Objects.deepEquals(this.data, other.data)
+    return this.type == other.type
+      && (this.data == null && other.data == null || this.data != null && other.data != null && this.data == other.data)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      type,
-      data
-    ).contentDeepHashCode()
+    var result = this.type.hashCode()
+    result = 31 * result + (if (this.data != null) this.data.hashCode() else 0)
+    return result
   }
 
   companion object {

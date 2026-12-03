@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroGoogleSigninAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridNitroGoogleSigninSpec over to C++.
@@ -188,10 +189,12 @@ public final class HybridNitroGoogleSigninSpec_cxx {
     }
   }
 
-  public final func getCurrentUser(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getCurrentUser(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getCurrentUser()
-      __outResult.assumingMemoryBound(to: Variant_NullType_OneTapSuccessData_cxx.self).initialize(to: Variant_NullType_OneTapSuccessData_cxx(value))
+      withUnsafePointer(to: Variant_NullType_OneTapSuccessData_cxx(value)) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

@@ -56,17 +56,9 @@ sealed class Variant_NullType_Array_String_ private constructor(@DoNotStrip priv
     @JvmName("createFirst")
     @DoNotStrip
     fun create(value: NullType): Variant_NullType_Array_String_ = First(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_0(value: NullType): Variant_NullType_Array_String_ = First(value)
     @JvmStatic
     @JvmName("createSecond")
     @DoNotStrip
     fun create(value: Array<String>): Variant_NullType_Array_String_ = Second(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_1(value: Array<String>): Variant_NullType_Array_String_ = Second(value)
   }
 }

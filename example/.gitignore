@@ -86,3 +86,4 @@ ios/tmp.xcconfig
 # Google / Firebase config (use your own; see package docs)
 /google-services.json
 /GoogleService-Info.plist
+env.generated.ts

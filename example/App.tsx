@@ -17,9 +17,7 @@ import {
   OneTapSuccessData,
   statusCodes,
 } from 'react-native-nitro-google-signin';
-import Config from 'react-native-config';
-
-const WEB_CLIENT_ID = Config.WEB_CLIENT_ID;
+import { WEB_CLIENT_ID } from './env.generated';
 
 const DRIVE_FULL_SCOPE = 'https://www.googleapis.com/auth/drive';
 

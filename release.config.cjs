@@ -15,7 +15,11 @@ const sortMap = Object.fromEntries(
  * @type {import('semantic-release').GlobalConfig}
  */
 module.exports = {
-  branches: ['main', { name: 'next', prerelease: 'next' }],
+  branches: [
+    'main',
+    { name: 'next', prerelease: 'next' },
+    { name: 'alpha', prerelease: 'alpha' },
+  ],
   plugins: [
     [
       '@semantic-release/commit-analyzer',

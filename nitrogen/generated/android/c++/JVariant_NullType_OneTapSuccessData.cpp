@@ -19,7 +19,7 @@ namespace margelo::nitro::nitrogooglesignin {
   }
 
   jni::local_ref<JVariant_NullType_OneTapSuccessData> JVariant_NullType_OneTapSuccessData_impl::First::create(jni::alias_ref<JNull> value) {
-    static const auto method = JVariant_NullType_OneTapSuccessData::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_OneTapSuccessData>(jni::alias_ref<JNull>)>("fromCpp_0");
+    static const auto method = JVariant_NullType_OneTapSuccessData::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_OneTapSuccessData>(jni::alias_ref<JNull>)>("createFirst");
     return method(JVariant_NullType_OneTapSuccessData::javaClassStatic(), value);
   }
 
@@ -29,7 +29,7 @@ namespace margelo::nitro::nitrogooglesignin {
   }
 
   jni::local_ref<JVariant_NullType_OneTapSuccessData> JVariant_NullType_OneTapSuccessData_impl::Second::create(jni::alias_ref<JOneTapSuccessData> value) {
-    static const auto method = JVariant_NullType_OneTapSuccessData::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_OneTapSuccessData>(jni::alias_ref<JOneTapSuccessData>)>("fromCpp_1");
+    static const auto method = JVariant_NullType_OneTapSuccessData::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_NullType_OneTapSuccessData>(jni::alias_ref<JOneTapSuccessData>)>("createSecond");
     return method(JVariant_NullType_OneTapSuccessData::javaClassStatic(), value);
   }
 
