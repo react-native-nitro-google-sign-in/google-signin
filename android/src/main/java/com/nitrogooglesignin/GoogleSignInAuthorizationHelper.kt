@@ -34,16 +34,23 @@ internal object GoogleSignInAuthorizationHelper : ActivityEventListener {
       "email",
       "profile",
     )
-  private var listenerRegistered = false
+  private var registeredContext: java.lang.ref.WeakReference<ReactApplicationContext>? = null
   private var pendingContinuation: CancellableContinuation<com.google.android.gms.auth.api.identity.AuthorizationResult>? =
     null
   private val authorizeMutex = Mutex()
 
+  /**
+   * React Native delivers activity results only to the current [ReactApplicationContext]. The
+   * context is replaced when the React instance is recreated in the same process (a JS reload, or
+   * a headless task followed by opening the app), so the listener must follow it.
+   */
+  @Synchronized
   fun ensureRegistered(context: ReactApplicationContext) {
-    if (!listenerRegistered) {
-      context.addActivityEventListener(this)
-      listenerRegistered = true
-    }
+    val previous = registeredContext?.get()
+    if (previous === context) return
+    previous?.removeActivityEventListener(this)
+    context.addActivityEventListener(this)
+    registeredContext = java.lang.ref.WeakReference(context)
   }
 
   /**
