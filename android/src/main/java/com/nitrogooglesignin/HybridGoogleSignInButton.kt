@@ -162,12 +162,13 @@ internal class GoogleSignInButtonLayout(
 
   private fun measureSignInButton(): Pair<Int, Int> {
     val widthSpec = MeasureSpec.makeMeasureSpec(desiredWidthPx(), MeasureSpec.EXACTLY)
-    val heightSpec = MeasureSpec.makeMeasureSpec(desiredHeightPx(), MeasureSpec.EXACTLY)
+    // Let the button grow past 48dp so a label scaled by the system font size is not clipped.
+    val heightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     signInButton.measure(widthSpec, heightSpec)
     val width =
       if (signInButton.measuredWidth > 0) signInButton.measuredWidth else desiredWidthPx()
     val height =
-      if (signInButton.measuredHeight > 0) signInButton.measuredHeight else desiredHeightPx()
+      signInButton.measuredHeight.coerceAtLeast(desiredHeightPx())
     return width to height
   }
 

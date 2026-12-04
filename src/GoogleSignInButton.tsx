@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import type { ViewProps } from 'react-native'
+import { PixelRatio, Platform, type ViewProps } from 'react-native'
 import { callback } from 'react-native-nitro-modules'
 import {
   GoogleSignInButtonHost,
@@ -30,6 +30,8 @@ export { GoogleSignInButtonHost, type GoogleSignInButtonRef } from './GoogleSign
 /** Recommended height for the SDK button (48pt/dp per Google branding). */
 export const GOOGLE_SIGN_IN_BUTTON_HEIGHT = 48
 
+const ANDROID_LABEL_SP = 14
+
 /** Intrinsic widths (dp) matching Google branding / former GMS `SignInButton` sizes. */
 export const GOOGLE_SIGN_IN_BUTTON_WIDTH = {
   standard: 230,
@@ -40,10 +42,17 @@ export const GOOGLE_SIGN_IN_BUTTON_WIDTH = {
 /** Default layout size for Fabric (Paper uses a Yoga measure function on Android). */
 export function getGoogleSignInButtonIntrinsicStyle(
   size: GoogleSignInButtonNativeSize = 'standard',
+  fontScale: number = Platform.OS === 'android' ? PixelRatio.getFontScale() : 1,
 ): { width: number; height: number } {
+  // The Android label is set in sp and grows with the system font size, so the
+  // button grows with it (never below 48dp) instead of clipping the label.
+  const extra =
+    size === 'icon' || Platform.OS !== 'android'
+      ? 0
+      : Math.ceil(Math.max(0, fontScale - 1) * ANDROID_LABEL_SP * 1.3)
   return {
     width: GOOGLE_SIGN_IN_BUTTON_WIDTH[size],
-    height: GOOGLE_SIGN_IN_BUTTON_HEIGHT,
+    height: GOOGLE_SIGN_IN_BUTTON_HEIGHT + extra,
   }
 }
 
