@@ -55,6 +55,29 @@ enum GoogleSignInNativeError: Error, LocalizedError, CustomStringConvertible {
 }
 
 class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
+  /// AppAuth reports `OIDErrorCodeBrowserOpenError` ("Unable to open Safari.") when the system
+  /// web authentication session cannot start, typically because the app is not in the
+  /// foreground/active or the presenting view controller is not in a window yet.
+  private static let appAuthGeneralErrorDomain = "org.openid.appauth.general"
+  private static let appAuthBrowserOpenErrorCode = -4
+
+  static func startFailure(from error: NSError) -> GoogleSignInNativeError {
+    // GIDSignIn may surface the AppAuth error directly or wrap it as the underlying error.
+    let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError
+    let isBrowserOpenError = [error, underlying].contains { candidate in
+      candidate?.domain == appAuthGeneralErrorDomain
+        && candidate?.code == appAuthBrowserOpenErrorCode
+    }
+    if isBrowserOpenError {
+      return .oneTapStartFailed(
+        "\(error.localizedDescription) The system web sign-in session could not be started, "
+          + "usually because the app was not active or no window was presenting. "
+          + "Make sure the app is in the foreground and retry."
+      )
+    }
+    return .oneTapStartFailed(error.localizedDescription)
+  }
+
   private var configured = false
   private var webClientId: String?
   private var iosClientId: String?
@@ -247,7 +270,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
               return
             }
             continuation.resume(
-              throwing: GoogleSignInNativeError.oneTapStartFailed(error.localizedDescription)
+              throwing: Self.startFailure(from: error)
             )
             return
           }
@@ -551,7 +574,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
         return
       }
       continuation.resume(
-        throwing: GoogleSignInNativeError.oneTapStartFailed(error.localizedDescription)
+        throwing: Self.startFailure(from: error)
       )
       return
     }
