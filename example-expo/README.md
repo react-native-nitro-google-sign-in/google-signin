@@ -2,7 +2,7 @@
 
 Development-build Expo app that verifies the config plugin, Google Services files, and native sign-in flow.
 
-**Does not run in Expo Go** — use a dev client (`expo-dev-client`).
+**Does not run in Expo Go** — use a development build (`expo run:ios`). Needs Expo SDK 58+ with `experiments.swiftPackageManager` (iOS builds with Swift Package Manager; `expo-dev-client` is not SPM-compatible yet).
 
 ## Prerequisites
 

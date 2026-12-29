@@ -4,9 +4,7 @@ const {
   createRunOncePlugin,
   withPlugins,
   withInfoPlist,
-  withPodfile,
 } = require('@expo/config-plugins')
-const { mergeContents } = require('@expo/config-plugins/build/utils/generateCode')
 
 const pkg = require('../package.json')
 
@@ -76,54 +74,6 @@ const withGoogleServicesFilePaths = (config, options) => {
   return config
 }
 
-const GOOGLE_SIGN_IN_PODFILE_TAG = 'react-native-nitro-google-signin-google-pods'
-
-/**
- * Pods required for static CocoaPods / Expo when AppCheckCore (≥ 11.3) pulls
- * GoogleUtilities + RecaptchaInterop. Do not pin AppCheckCore below 11.3 —
- * @react-native-firebase/app-check (and GoogleSignIn 9.2+ / 10.0+) need ~> 11.3.
- * See issue #24.
- */
-const GOOGLE_SIGN_IN_PODFILE_PODS = `  pod 'AppCheckCore', :modular_headers => true
-  pod 'GoogleUtilities', :modular_headers => true
-  pod 'RecaptchaInterop', :modular_headers => true`
-
-/**
- * @param {string} src
- */
-function addGoogleSignInCocoaPods(src) {
-  return mergeContents({
-    tag: GOOGLE_SIGN_IN_PODFILE_TAG,
-    src,
-    newSrc: GOOGLE_SIGN_IN_PODFILE_PODS,
-    anchor: /use_native_modules/,
-    offset: 0,
-    comment: '#',
-  })
-}
-
-/** @type {ConfigPlugin} */
-const withGoogleSignInCocoaPods = (config) => {
-  return withPodfile(config, (config) => {
-    let results
-    try {
-      results = addGoogleSignInCocoaPods(config.modResults.contents)
-    } catch (error) {
-      if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ERR_NO_MATCH') {
-        throw new Error(
-          'react-native-nitro-google-signin config plugin: could not patch ios/Podfile. ' +
-            'Ensure the Podfile contains use_native_modules! inside the app target.',
-        )
-      }
-      throw error
-    }
-    if (results.didMerge || results.didClear) {
-      config.modResults.contents = results.contents
-    }
-    return config
-  })
-}
-
 /** Firebase / Google Services: copies plist & json, adds Android plugin, iOS URL scheme from REVERSED_CLIENT_ID. */
 /** @type {ConfigPlugin} */
 const withNitroGoogleSignInFirebase = (config) => {
@@ -161,7 +111,7 @@ const withNitroGoogleSignInRoot = (config, options) => {
     }
   }
 
-  return withGoogleSignInCocoaPods(configWithPlugin)
+  return configWithPlugin
 }
 
 module.exports = createRunOncePlugin(

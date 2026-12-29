@@ -1,3 +1,7 @@
+// nitro-core throws unless react-native-nitro-modules has installed its native proxy first,
+// and the compiled specs import nitro-core before anything else.
+import 'react-native-nitro-modules'
+
 export { GoogleOneTapSignIn } from './GoogleOneTapSignIn'
 export {
   GOOGLE_SIGN_IN_BUTTON_HEIGHT,

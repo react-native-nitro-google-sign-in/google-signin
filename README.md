@@ -66,7 +66,16 @@ Full steps: [Installation guide](https://react-native-nitro-google-sign-in.githu
 
 ## Expo
 
-This library uses native code (Nitro + Google Sign-In SDK). It does **not** run in Expo Go; use a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
+This library uses native code (Nitro + Google Sign-In SDK). It does **not** run in Expo Go; use a development build (`npx expo run:ios` / `run:android`).
+
+Requires **Expo SDK 58+** (React Native 0.88) with Swift Package Manager enabled for iOS:
+
+```js
+// app.config.js
+experiments: { swiftPackageManager: true }
+```
+
+`expo-dev-client` is not yet SPM-compatible (`expo-dev-launcher` / `expo-dev-menu` ship no SPM manifest), so leave it out for now.
 
 ### Config plugin
 

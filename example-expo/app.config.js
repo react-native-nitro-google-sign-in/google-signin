@@ -9,18 +9,10 @@ module.exports = {
   scheme: 'nitrogooglesigninexpo',
   experiments: {
     reactCompiler: true,
+    swiftPackageManager: true,
   },
   plugins: [
-    'expo-dev-client',
     'react-native-nitro-google-signin',
-    [
-      'expo-build-properties',
-      {
-        ios: {
-          enableSceneSupport: true,
-        },
-      },
-    ],
   ],
   ios: {
     supportsTablet: true,
