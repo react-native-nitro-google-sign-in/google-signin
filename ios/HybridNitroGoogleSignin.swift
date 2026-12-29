@@ -299,6 +299,9 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
 
   /// Maps known `GIDSignIn` errors to API responses. Returns `nil` if the error should be thrown.
   private static func response(forSignInError error: NSError) -> OneTapResponse? {
+    // Error codes overlap with other domains (e.g. AppAuth's -5 network error equals
+    // GIDSignInError.canceled), so only map errors that originate from GoogleSignIn.
+    guard error.domain == GIDSignInError.errorDomain else { return nil }
     switch error.code {
     case GIDSignInError.hasNoAuthInKeychain.rawValue:
       return noSavedCredential()
@@ -531,7 +534,8 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
     error: Error?
   ) {
     if let error = error as NSError? {
-      if error.code == GIDSignInError.canceled.rawValue {
+      let isGoogleSignInError = error.domain == GIDSignInError.errorDomain
+      if isGoogleSignInError && error.code == GIDSignInError.canceled.rawValue {
         continuation.resume(
           returning: OneTapAuthorizationResult(
             accessToken: optionalStringVariant(nil),
@@ -540,7 +544,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
         )
         return
       }
-      if error.code == GIDSignInError.scopesAlreadyGranted.rawValue {
+      if isGoogleSignInError && error.code == GIDSignInError.scopesAlreadyGranted.rawValue {
         let user = result?.user ?? GIDSignIn.sharedInstance.currentUser
         continuation.resume(
           returning: OneTapAuthorizationResult(
