@@ -18,8 +18,8 @@
     "react-native": "0.88.1",
     "@react-native/new-app-screen": "0.88.1",
     "react-native-safe-area-context": "^5.11.0",
-    "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
-    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101"
+    "react-native-nitro-modules": "1.0.0-nightly.145.g8bde43445887",
+    "nitro-core": "1.0.0-nightly.145.g8bde43445887"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

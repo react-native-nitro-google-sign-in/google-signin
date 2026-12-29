@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "start": "expo start --dev-client --port 8082",
+    "start": "expo start --port 8082",
     "prebuild": "expo prebuild",
     "prebuild:clean": "expo prebuild --clean",
     "android": "expo run:android --port 8082",
@@ -12,14 +12,13 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "expo": "~57.0.24",
-    "expo-build-properties": "~57.0.20",
-    "expo-dev-client": "~57.0.19",
-    "expo-status-bar": "~57.0.1",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
+    "expo": "~58.1.1",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
     "react-native-nitro-google-signin": "file:..",
-    "react-native-nitro-modules": "0.37.1"
+    "react-native-nitro-modules": "1.0.0-nightly.145.g8bde43445887",
+    "nitro-core": "1.0.0-nightly.145.g8bde43445887"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
