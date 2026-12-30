@@ -327,8 +327,10 @@ GoogleOneTapSignIn.configure({ webClientId: 'XXX.apps.googleusercontent.com' }) 
 - Add your site origin under **Authorized JavaScript origins** for that web client in Google Cloud.
 - `signIn()` / `createAccount()` / `presentExplicitSignIn()` show One Tap and resolve `noSavedCredentialFound` when the browser can't show it. For a guaranteed UI, render `<GoogleSignInButton onSignInSuccess={...} />` (Google's official button).
 - `requestScopes()` opens a popup, so call it from a click handler. With `offlineAccess: true` it returns a `serverAuthCode` (and `accessToken: null`); otherwise an `accessToken`.
-- The session lives in memory and is lost on reload. Call `signIn()` on startup to restore it.
+- The signed-in user is kept in `localStorage`, so `getCurrentUser()` works after a reload until the ID token expires (about an hour). Access tokens are never stored. `signOut()` and `revokeAccess()` clear it.
+- Calling `signIn()` again while One Tap is still open replaces the open prompt, so it never gets stuck.
 - `checkPlayServices()` is a no-op, and `iosClientId` is ignored.
+- Try it: [`example-web`](./example-web) runs the Expo example screen in the browser (`cd example-web && bun install && bun run web`).
 
 ## Example apps
 

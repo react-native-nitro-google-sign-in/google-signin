@@ -6,11 +6,20 @@ const b64 = (o: object) =>
 const jwt = (claims: object) => `${b64({ alg: 'none' })}.${b64(claims)}.sig`
 
 let callback: (r: { credential: string }) => void = () => {}
-let moment: 'none' | 'skipped' = 'none'
+let moment: 'none' | 'skipped' | 'open' = 'none'
+let cancelled = 0
 
+const store = new Map<string, string>()
 beforeEach(() => {
+  store.clear()
+  ;(globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  }
   web.__resetForTests()
   moment = 'none'
+  cancelled = 0
   ;(globalThis as any).document = {}
   ;(globalThis as any).window = {
     google: {
@@ -18,15 +27,17 @@ beforeEach(() => {
         id: {
           initialize: (c: any) => (callback = c.callback),
           prompt: (l: any) =>
-            moment === 'skipped'
+            moment === 'open'
+              ? undefined
+              : moment === 'skipped'
               ? l({ isNotDisplayed: () => false, isSkippedMoment: () => true, isDismissedMoment: () => false })
               : callback({
-                  credential: jwt({ sub: '42', email: 'a@b.c', name: 'Zoë', picture: 'p' }),
+                  credential: jwt({ sub: '42', email: 'a@b.c', name: 'Zoë', picture: 'p', aud: 'x', exp: Math.floor(Date.now() / 1000) + 3600 }),
                 }),
           disableAutoSelect: () => {},
           renderButton: () => {},
           revoke: (_h: string, done: any) => done({ successful: true }),
-          cancel: () => {},
+          cancel: () => void cancelled++,
         },
         oauth2: {
           initTokenClient: (c: any) => ({
@@ -85,5 +96,48 @@ describe('web core', () => {
     await web.signOut()
     expect(web.getCurrentUser()).toBeNull()
     await expect(web.getTokens()).rejects.toMatchObject({ code: 'SIGN_IN_REQUIRED' })
+  })
+
+  test('session survives a reload and is dropped on signOut', async () => {
+    web.configure({ webClientId: 'x' })
+    await web.prompt()
+    web.__simulateReload()
+    expect(web.getCurrentUser()?.user.email).toBe('a@b.c')
+    web.__simulateReload()
+    await web.signOut()
+    web.__simulateReload()
+    expect(web.getCurrentUser()).toBeNull()
+  })
+
+  test('a stored session for another client is ignored', async () => {
+    web.configure({ webClientId: 'x' })
+    await web.prompt()
+    web.__simulateReload()
+    web.configure({ webClientId: 'other' })
+    expect(web.getCurrentUser()).toBeNull()
+  })
+
+  test('an unanswered prompt is replaced by the next one', async () => {
+    web.configure({ webClientId: 'x' })
+    moment = 'open'
+    const first = web.prompt()
+    await new Promise((r) => setTimeout(r, 0))
+    moment = 'none'
+    const second = web.prompt()
+    expect((await first).type).toBe('cancelled')
+    expect((await second).type).toBe('success')
+    expect(cancelled).toBe(1)
+  })
+
+  test('a button rendered before configure() waits for it', async () => {
+    let rendered = 0
+    ;(globalThis as any).window.google.accounts.id.renderButton = () => void rendered++
+    const el = { replaceChildren: () => {} } as any
+    const pendingRender = web.renderButton(el, {})
+    await new Promise((r) => setTimeout(r, 0))
+    expect(rendered).toBe(0)
+    web.configure({ webClientId: 'x' })
+    await pendingRender
+    expect(rendered).toBe(1)
   })
 })

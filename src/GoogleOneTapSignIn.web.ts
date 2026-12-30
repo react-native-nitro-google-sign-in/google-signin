@@ -12,8 +12,8 @@ import * as web from './web/core'
  *
  * Bundlers that honour the `.web` extension (Expo, react-native-web, webpack, Vite with
  * the right aliases) pick this file instead of the native Nitro one. Same API, with the
- * browser differences noted on each method. Session state is held in memory: it is lost
- * on reload, so call `signIn()` on startup to restore it.
+ * browser differences noted on each method. The user is persisted in `localStorage` until
+ * the ID token expires; access tokens stay in memory.
  */
 export const GoogleOneTapSignIn = {
   /** `webClientId` must be the real OAuth web client ID; `iosClientId` is ignored. */
@@ -56,7 +56,7 @@ export const GoogleOneTapSignIn = {
     return web.requestScopes(scopes)
   },
 
-  /** In-memory session; `serverAuthCode` is always `null`. */
+  /** Restored from `localStorage` after a reload while the ID token is valid; `serverAuthCode` is always `null`. */
   getCurrentUser(): OneTapSuccessData | null {
     return web.getCurrentUser()
   },

@@ -32,6 +32,37 @@ let pending: {
 } | null = null
 const listeners = new Set<(data: OneTapSuccessData) => void>()
 
+const STORAGE_KEY = 'nitro-google-signin:user'
+
+/** Mirrors native persistence: the user survives a reload until the ID token expires. */
+function persist(): void {
+  try {
+    if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
+    else localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage unavailable (SSR, private mode): session stays in memory only.
+  }
+}
+
+function restore(): OneTapSuccessData | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const stored = JSON.parse(raw) as OneTapSuccessData
+    const claims = decodeJwt(stored.idToken)
+    const expired =
+      typeof claims.exp !== 'number' || claims.exp * 1000 <= Date.now()
+    const otherClient = config != null && claims.aud !== config.webClientId
+    if (expired || otherClient) {
+      localStorage.removeItem(STORAGE_KEY)
+      return null
+    }
+    return stored
+  } catch {
+    return null
+  }
+}
+
 const fail = (code: StatusCode, message: string) =>
   new GoogleSignInError(code, message)
 
@@ -110,6 +141,7 @@ function onCredential(response: GisCredentialResponse): void {
   }
   user = data
   accessToken = null
+  persist()
   pending?.resolve({ type: 'success', data })
   pending = null
   listeners.forEach((listener) => listener(data))
@@ -146,15 +178,31 @@ const clientError = (error: GisClientError) =>
           : (error.message ?? 'Google authorization failed.')
       )
 
+const configWaiters: Array<() => void> = []
+
+/** Resolves once `configure()` has run, so a button mounted first (children's effects run before the parent's) still renders. */
+function whenConfigured(): Promise<void> {
+  return config
+    ? Promise.resolve()
+    : new Promise((resolve) => configWaiters.push(resolve))
+}
+
 export function configure(params: OneTapConfigureParams): void {
   config = params
   initializedKey = null
+  configWaiters.splice(0).forEach((resolve) => resolve())
 }
 
 export async function prompt(): Promise<OneTapResponse> {
   const cfg = requireConfig()
   const sdk = await gis()
-  if (pending) throw fail('IN_PROGRESS', 'A sign-in is already in progress.')
+  if (pending) {
+    // A prompt the user never answered must not block the next call: replace it.
+    const previous = pending
+    pending = null
+    sdk.accounts.id.cancel()
+    previous.resolve({ type: 'cancelled', data: null })
+  }
   ensureInitialized(sdk, cfg)
   return new Promise<OneTapResponse>((resolve, reject) => {
     const finish = (response: OneTapResponse) => {
@@ -217,13 +265,17 @@ function requestToken(
 }
 
 function mergeScopes(granted: string[]): void {
-  if (user) user = { ...user, scopes: [...new Set([...user.scopes, ...granted])] }
+  if (user) {
+    user = { ...user, scopes: [...new Set([...user.scopes, ...granted])] }
+    persist()
+  }
 }
 
 export async function requestScopes(
   scopes: string[]
 ): Promise<OneTapAuthorizationResult> {
   const cfg = requireConfig()
+  getCurrentUser()
   if (!user) throw fail('SIGN_IN_REQUIRED', 'Sign in before requesting scopes.')
   const sdk = await gis()
   const wanted = [...new Set([...DEFAULT_SCOPES, ...scopes])]
@@ -270,11 +322,13 @@ export async function requestScopes(
 }
 
 export function getCurrentUser(): OneTapSuccessData | null {
+  if (!user) user = restore()
   return user
 }
 
 export async function getTokens(): Promise<GetTokensResponse> {
   const cfg = requireConfig()
+  getCurrentUser()
   if (!user) throw fail('SIGN_IN_REQUIRED', 'No user is signed in.')
   if (accessToken && accessToken.expiresAt - EXPIRY_SKEW_MS > Date.now()) {
     return { idToken: user.idToken, accessToken: accessToken.token }
@@ -302,10 +356,12 @@ export async function signOut(): Promise<void> {
   }
   user = null
   accessToken = null
+  persist()
 }
 
 export async function revokeAccess(emailOrUniqueId: string): Promise<void> {
   const sdk = await gis()
+  getCurrentUser()
   const matches =
     user != null &&
     (user.user.email === emailOrUniqueId || user.user.id === emailOrUniqueId)
@@ -314,6 +370,7 @@ export async function revokeAccess(emailOrUniqueId: string): Promise<void> {
       if (matches) {
         user = null
         accessToken = null
+        persist()
       }
       resolve()
     }
@@ -345,6 +402,7 @@ export async function renderButton(
   parent: HTMLElement,
   options: GisButtonOptions
 ): Promise<void> {
+  await whenConfigured()
   const cfg = requireConfig()
   const sdk = await gis()
   ensureInitialized(sdk, cfg)
@@ -354,10 +412,24 @@ export async function renderButton(
 
 /** @internal test helper */
 export function __resetForTests(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // no storage in this environment
+  }
   config = null
+  configWaiters.length = 0
   initializedKey = null
   user = null
   accessToken = null
   pending = null
   listeners.clear()
+}
+
+/** @internal test helper: drops in-memory state but keeps storage, like a page reload. */
+export function __simulateReload(): void {
+  user = null
+  accessToken = null
+  pending = null
+  initializedKey = null
 }
