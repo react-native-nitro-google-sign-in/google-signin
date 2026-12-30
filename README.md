@@ -316,6 +316,20 @@ Also exported: native [`GoogleSignInButton`](https://react-native-nitro-google-s
 
 Full types and parameters: [API reference](https://react-native-nitro-google-sign-in.github.io/docs/guide/api-reference).
 
+## Web
+
+On web (Expo web, react-native-web, or any bundler that resolves `.web` extensions) the same API runs on [Google Identity Services](https://developers.google.com/identity/gsi/web). No native code or Nitro is loaded; the GIS script is injected on first use.
+
+```ts
+GoogleOneTapSignIn.configure({ webClientId: 'XXX.apps.googleusercontent.com' }) // "autoDetect" is native-only
+```
+
+- Add your site origin under **Authorized JavaScript origins** for that web client in Google Cloud.
+- `signIn()` / `createAccount()` / `presentExplicitSignIn()` show One Tap and resolve `noSavedCredentialFound` when the browser can't show it. For a guaranteed UI, render `<GoogleSignInButton onSignInSuccess={...} />` (Google's official button).
+- `requestScopes()` opens a popup, so call it from a click handler. With `offlineAccess: true` it returns a `serverAuthCode` (and `accessToken: null`); otherwise an `accessToken`.
+- The session lives in memory and is lost on reload. Call `signIn()` on startup to restore it.
+- `checkPlayServices()` is a no-op, and `iosClientId` is ignored.
+
 ## Example apps
 
 
