@@ -84,7 +84,7 @@ export function GoogleSignInButtonHost({
     web
       .renderButton(el, {
         type: size === 'icon' ? 'icon' : 'standard',
-        theme: colorScheme === 'dark' ? 'filled_black' : 'outline',
+        theme: 'outline',
         size: 'large',
         text: 'signin_with',
         logo_alignment: contentAlignment === 'leading' ? 'left' : 'center',

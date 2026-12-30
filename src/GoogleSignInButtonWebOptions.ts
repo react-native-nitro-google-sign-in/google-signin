@@ -7,7 +7,7 @@
 export interface GoogleSignInButtonWebOptions {
   /** `icon` renders the logo only. Defaults to `icon` when `size="icon"`, else `standard`. */
   type?: 'standard' | 'icon'
-  /** Defaults from `colorScheme`: `light` is `outline`, `dark` is `filled_black`. */
+  /** Defaults from `colorScheme`: Always `outline` (plain logo, no box). `filled_blue` and `filled_black` are opt-in and show Google's white logo box. */
   theme?: 'outline' | 'filled_blue' | 'filled_black'
   /** Button height. Defaults to `large` (the 40px-tall GIS button). */
   size?: 'large' | 'medium' | 'small'
