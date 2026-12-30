@@ -42,7 +42,8 @@ export interface GisButtonOptions {
   theme?: 'outline' | 'filled_blue' | 'filled_black'
   size?: 'large' | 'medium' | 'small'
   text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin'
-  shape?: 'rectangular' | 'pill'
+  shape?: 'rectangular' | 'pill' | 'circle' | 'square'
+  locale?: string
   logo_alignment?: 'left' | 'center'
   width?: number
 }
@@ -138,6 +139,10 @@ export function loadGis(): Promise<Gis> {
     }
     script.addEventListener('load', done)
     script.addEventListener('error', fail)
+  })
+  // A failed load must not be cached: allow a later retry (e.g. after going back online).
+  loading.catch(() => {
+    loading = null
   })
   return loading
 }

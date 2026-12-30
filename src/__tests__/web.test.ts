@@ -140,4 +140,18 @@ describe('web core', () => {
     await pendingRender
     expect(rendered).toBe(1)
   })
+
+  test('checkClientLibrary resolves when GIS is loaded', async () => {
+    await web.checkClientLibrary()
+  })
+
+  test('checkClientLibrary rejects PLAY_SERVICES_NOT_AVAILABLE, then recovers', async () => {
+    const google = (globalThis as any).window.google
+    ;(globalThis as any).window.google = undefined
+    await expect(web.checkClientLibrary()).rejects.toMatchObject({
+      code: 'PLAY_SERVICES_NOT_AVAILABLE',
+    })
+    ;(globalThis as any).window.google = google
+    await web.checkClientLibrary()
+  })
 })

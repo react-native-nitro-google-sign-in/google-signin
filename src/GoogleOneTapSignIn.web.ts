@@ -21,9 +21,12 @@ export const GoogleOneTapSignIn = {
     web.configure(params)
   },
 
-  /** No-op on web. */
+  /**
+   * Resolves once Google's client library (GIS) has loaded. Rejects with
+   * `PLAY_SERVICES_NOT_AVAILABLE` when it can't be loaded (offline, blocked by an extension).
+   */
   checkPlayServices(_showErrorResolutionDialog = true): Promise<void> {
-    return Promise.resolve()
+    return web.checkClientLibrary()
   },
 
   /**

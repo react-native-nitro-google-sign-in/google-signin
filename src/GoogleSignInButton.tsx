@@ -9,6 +9,7 @@ import {
   useGoogleSignInFromButton,
   type GoogleSignInButtonSignInBehavior,
 } from './hooks/useGoogleSignInFromButton'
+import type { GoogleSignInButtonWebOptions } from './GoogleSignInButtonWebOptions'
 import type { OneTapSuccessData } from './specs/nitro-google-signin.nitro'
 import type {
   GoogleSignInButtonNativeSize,
@@ -23,6 +24,7 @@ export type {
   GoogleSignInButtonViewProps,
 } from './specs/GoogleSignInButton.nitro'
 
+export type { GoogleSignInButtonWebOptions } from './GoogleSignInButtonWebOptions'
 export type { GoogleSignInButtonSignInBehavior } from './hooks/useGoogleSignInFromButton'
 
 export { GoogleSignInButtonHost, type GoogleSignInButtonRef } from './GoogleSignInButtonHost'
@@ -61,6 +63,8 @@ export type GoogleSignInButtonProps = Pick<
   /** Custom handler; use alone with `signInBehavior="none"` or alongside built-in sign-in. */
   onPress?: () => void | Promise<void>
   loading?: boolean
+  /** Web only (Google Identity Services button options). Ignored on iOS and Android. */
+  webOptions?: GoogleSignInButtonWebOptions
   hybridRef?: (ref: GoogleSignInButtonRef) => void
 } & Pick<
   ViewProps,
@@ -94,6 +98,7 @@ export function GoogleSignInButton({
   size = 'standard',
   style,
   hybridRef,
+  webOptions: _webOptions,
   ...rest
 }: GoogleSignInButtonProps): React.JSX.Element {
   const usesBuiltInSignIn =

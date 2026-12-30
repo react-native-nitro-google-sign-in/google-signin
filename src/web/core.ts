@@ -187,6 +187,18 @@ function whenConfigured(): Promise<void> {
     : new Promise((resolve) => configWaiters.push(resolve))
 }
 
+/** Resolves once Google's client library has loaded; rejects with `PLAY_SERVICES_NOT_AVAILABLE` otherwise. */
+export async function checkClientLibrary(): Promise<void> {
+  try {
+    await loadGis()
+  } catch (error) {
+    throw fail(
+      'PLAY_SERVICES_NOT_AVAILABLE',
+      error instanceof Error ? error.message : String(error)
+    )
+  }
+}
+
 export function configure(params: OneTapConfigureParams): void {
   config = params
   initializedKey = null

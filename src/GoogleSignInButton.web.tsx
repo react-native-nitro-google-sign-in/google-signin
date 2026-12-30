@@ -6,6 +6,7 @@ import type {
   GoogleSignInButtonContentAlignment,
   GoogleSignInButtonNativeSize,
 } from './specs/GoogleSignInButton.nitro'
+import type { GoogleSignInButtonWebOptions } from './GoogleSignInButtonWebOptions'
 import * as web from './web/core'
 
 export type {
@@ -14,6 +15,7 @@ export type {
   GoogleSignInButtonNativeSize,
   GoogleSignInButtonViewMethods,
 } from './specs/GoogleSignInButton.nitro'
+export type { GoogleSignInButtonWebOptions } from './GoogleSignInButtonWebOptions'
 export type { GoogleSignInButtonRef } from './GoogleSignInButtonHost'
 export type { GoogleSignInButtonSignInBehavior } from './hooks/useGoogleSignInFromButton'
 
@@ -46,6 +48,7 @@ type HostProps = Partial<GoogleSignInButtonViewProps> &
   Pick<ViewProps, 'style' | 'testID' | 'nativeID'> & {
     onCredential?: (data: OneTapSuccessData) => void
     onError?: (error: unknown) => void
+    webOptions?: GoogleSignInButtonWebOptions
   }
 
 const ALIGN = {
@@ -63,6 +66,7 @@ export function GoogleSignInButtonHost({
   onPress,
   onCredential,
   onError,
+  webOptions,
   style,
   ...rest
 }: HostProps): React.JSX.Element {
@@ -70,7 +74,10 @@ export function GoogleSignInButtonHost({
   const latest = useRef({ onCredential, onError })
   latest.current = { onCredential, onError }
 
+  const optionsKey = JSON.stringify(webOptions ?? {})
+
   useEffect(() => {
+    const options = JSON.parse(optionsKey) as GoogleSignInButtonWebOptions
     const el = target.current
     if (!el) return
     let active = true
@@ -82,6 +89,14 @@ export function GoogleSignInButtonHost({
         text: 'signin_with',
         logo_alignment: contentAlignment === 'leading' ? 'left' : 'center',
         ...(size === 'icon' ? {} : { width: GOOGLE_SIGN_IN_BUTTON_WIDTH[size] }),
+        ...(options.type ? { type: options.type } : {}),
+        ...(options.theme ? { theme: options.theme } : {}),
+        ...(options.size ? { size: options.size } : {}),
+        ...(options.text ? { text: options.text } : {}),
+        ...(options.shape ? { shape: options.shape } : {}),
+        ...(options.width ? { width: options.width } : {}),
+        ...(options.locale ? { locale: options.locale } : {}),
+        ...(options.logoAlignment ? { logo_alignment: options.logoAlignment } : {}),
       })
       .catch((error: unknown) => {
         if (active) latest.current.onError?.(error)
@@ -91,7 +106,7 @@ export function GoogleSignInButtonHost({
       active = false
       unsubscribe()
     }
-  }, [colorScheme, size, contentAlignment])
+  }, [colorScheme, size, contentAlignment, optionsKey])
 
   return (
     <View
@@ -121,6 +136,8 @@ export type GoogleSignInButtonProps = Partial<
   onPress?: () => void | Promise<void>
   /** Ignored on web. */
   loading?: boolean
+  /** Google button options for web: type, theme, size, text, shape, width, locale, logoAlignment. */
+  webOptions?: GoogleSignInButtonWebOptions
   hybridRef?: unknown
 } & Pick<ViewProps, 'style' | 'testID' | 'nativeID'>
 
