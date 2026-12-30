@@ -5,7 +5,7 @@
 - **npm:** `react-native-nitro-google-signin`
 - **peer:** `react-native-nitro-modules` ≥ 0.36 (required), `expo` (optional)
 - **compatibility:** `compatibility.json` + [Compatibility guide](https://react-native-nitro-google-sign-in.github.io/docs/getting-started/compatibility)
-- **platforms:** Android, iOS — no web, no Expo Go
+- **platforms:** Android, iOS, web (Google Identity Services) — no Expo Go
 
 ## API
 
@@ -14,7 +14,7 @@ Full types: https://react-native-nitro-google-sign-in.github.io/docs/guide/api-r
 | Method                           | Description                                                                                          |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `configure(params)`              | Required first. `webClientId` string or `'autoDetect'`; iOS needs `iosClientId` or plist `CLIENT_ID` |
-| `checkPlayServices(showDialog?)` | Android Play Services; iOS no-op                                                                     |
+| `checkPlayServices(showDialog?)` | Android Play Services; iOS no-op; web: loads the Google script, rejects `PLAY_SERVICES_NOT_AVAILABLE` if it can't                  |
 | `signIn()`                       | Android: authorized CredMan accounts; iOS: current user or restore                                   |
 | `createAccount()`                | All accounts / interactive                                                                           |
 | `presentExplicitSignIn()`        | Explicit Sign in with Google UI (Android dialog)                                                     |
@@ -49,6 +49,8 @@ Errors thrown by the native side reach JS as `GoogleSignInError` with `code` set
 ### Button
 
 `GoogleSignInButton`, `useGoogleSignInFromButton`, `GOOGLE_SIGN_IN_BUTTON_HEIGHT` (48), `GOOGLE_SIGN_IN_BUTTON_WIDTH` (`standard` 230 / `wide` 312 / `icon` 48), `signInBehavior`: `credentialManager` | `buttonFlow` | `none`
+
+`webOptions` (web only, ignored on iOS/Android): `type` `standard|icon`, `theme` `outline|filled_blue|filled_black`, `size` `large|medium|small`, `text` `signin_with|signup_with|continue_with|signin`, `shape` `rectangular|pill|circle|square`, `width`, `locale`, `logoAlignment` `left|center`. `signInBehavior` / `loading` are ignored on web.
 
 ## Google Cloud & config files (bare + Expo)
 
@@ -115,6 +117,21 @@ Expo: config plugin applies Gradle on `prebuild` when `googleServicesFile` is se
 - Apps adopting UIKit scene lifecycle (Expo `enableSceneSupport` or bare `UISceneDelegate`): required `GIDSignIn.sharedInstance.handle(url)` in `SceneDelegate` `scene(_:openURLContexts:)` and `scene(_:willConnectTo:options:)`
 - Bare RN without scenes: recommended `GIDSignIn.sharedInstance.handle(url)` in `AppDelegate` `application(_:open:options:)`; required if multiple `openURL` handlers
 
+## Web {#web}
+
+Resolved automatically through `.web` extensions (Expo web, react-native-web, Vite); Nitro is never loaded. Same API, backed by Google Identity Services (script injected on first use).
+
+```ts
+GoogleOneTapSignIn.configure({ webClientId: 'XXX.apps.googleusercontent.com' }) // never 'autoDetect'
+```
+
+- Add the page origin under **Authorized JavaScript origins** on the Web OAuth client.
+- `signIn()` / `createAccount()` / `presentExplicitSignIn()` = One Tap; `noSavedCredentialFound` when the browser can't show it, `cancelled` when dismissed. A new call replaces an open prompt.
+- `requestScopes()` = OAuth popup (call from a click). `offlineAccess: true` → `{ accessToken: null, serverAuthCode }`.
+- `getCurrentUser()` restores from `localStorage` (key `nitro-google-signin:user`) until the ID token `exp`; a session for another client ID is ignored. `getTokens()` re-requests an access token via popup when expired. `signOut()` / `revokeAccess()` clear everything.
+- `iosClientId`, `signInBehavior` are ignored.
+- Runnable example: `example-web/` (shares `example-expo/App.tsx`).
+
 ## Google Cloud
 
 Create **Web**, **Android** (package + SHA-1), **iOS** (bundle ID) OAuth clients in one project.
@@ -134,5 +151,6 @@ Create **Web**, **Android** (package + SHA-1), **iOS** (bundle ID) OAuth clients
 ## Do not
 
 - Use Expo Go
+- Pass `webClientId: 'autoDetect'` on web
 - Skip native rebuild after install
 - Omit `react-native-nitro-modules`

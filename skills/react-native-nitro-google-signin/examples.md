@@ -14,6 +14,18 @@ GoogleOneTapSignIn.configure({
 GoogleOneTapSignIn.configure({ webClientId: 'autoDetect' })
 ```
 
+## Web — button with options
+
+```tsx
+<GoogleSignInButton
+  onSignInSuccess={(data) => {}}
+  onSignInError={(e) => {}}
+  webOptions={{ theme: 'filled_blue', text: 'continue_with', shape: 'pill' }}
+/>
+```
+
+`webOptions` is ignored on iOS/Android.
+
 ## Sign out
 
 ```ts
