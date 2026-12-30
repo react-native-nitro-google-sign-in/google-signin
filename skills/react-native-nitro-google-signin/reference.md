@@ -50,7 +50,7 @@ Errors thrown by the native side reach JS as `GoogleSignInError` with `code` set
 
 `GoogleSignInButton`, `useGoogleSignInFromButton`, `GOOGLE_SIGN_IN_BUTTON_HEIGHT` (48), `GOOGLE_SIGN_IN_BUTTON_WIDTH` (`standard` 230 / `wide` 312 / `icon` 48), `signInBehavior`: `credentialManager` | `buttonFlow` | `none`
 
-Web default is the `outline` theme for both color schemes (logo without a background box). `webOptions` (web only, ignored on iOS/Android): `type` `standard|icon`, `theme` `outline|filled_blue|filled_black`, `size` `large|medium|small`, `text` `signin_with|signup_with|continue_with|signin`, `shape` `rectangular|pill|circle|square`, `width`, `locale`, `logoAlignment` `left|center`. `signInBehavior` / `loading` are ignored on web.
+Web default is the `outline` theme for both color schemes (logo without a background box). `webOptions` (web only, ignored on iOS/Android): `type` `standard|icon`, `theme` `outline`, `size` `large|medium|small`, `text` `signin_with|signup_with|continue_with|signin`, `shape` `rectangular|pill|circle|square`, `width`, `locale`, `logoAlignment` `left|center`. `signInBehavior` / `loading` are ignored on web.
 
 ## Google Cloud & config files (bare + Expo)
 

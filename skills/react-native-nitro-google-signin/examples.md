@@ -20,7 +20,7 @@ GoogleOneTapSignIn.configure({ webClientId: 'autoDetect' })
 <GoogleSignInButton
   onSignInSuccess={(data) => {}}
   onSignInError={(e) => {}}
-  webOptions={{ theme: 'filled_blue', text: 'continue_with', shape: 'pill' }}
+  webOptions={{ text: 'continue_with', shape: 'pill' }}
 />
 ```
 
