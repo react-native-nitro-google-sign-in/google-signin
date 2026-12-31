@@ -10,7 +10,9 @@ import {
 } from 'react-native'
 import {
   GoogleOneTapSignIn,
+  GoogleLogoButton,
   GoogleSignInButton,
+  WebGoogleSigninButton,
   isCancelledResponse,
   isErrorWithCode,
   isNoSavedCredentialFoundResponse,
@@ -321,6 +323,49 @@ export default function App() {
               style={styles.signInButton}
             />
           </View>
+        ) : null}
+
+        {!isSignedIn ? (
+          <View style={styles.logoButtons}>
+            <GoogleLogoButton
+              theme="light"
+              disabled={loading}
+              onPress={chooseAnotherAccount}
+            />
+            <GoogleLogoButton
+              theme="dark"
+              shape="circular"
+              label="Continue with Google"
+              disabled={loading}
+              onPress={chooseAnotherAccount}
+            />
+            <GoogleLogoButton
+              theme="neutral"
+              disabled={loading}
+              onPress={chooseAnotherAccount}
+            />
+            <View style={styles.logoRow}>
+              <GoogleLogoButton
+                variant="icon"
+                theme="light"
+                disabled={loading}
+                onPress={chooseAnotherAccount}
+              />
+              <GoogleLogoButton
+                variant="icon"
+                shape="circular"
+                theme="dark"
+                disabled={loading}
+                onPress={chooseAnotherAccount}
+              />
+            </View>
+            <WebGoogleSigninButton
+              theme="filled_blue"
+              text="continue_with"
+              shape="pill"
+              onError={(e) => setStatus(e.message)}
+            />
+          </View>
         ) : (
           <View style={styles.actions}>
             <Text
@@ -410,6 +455,14 @@ const styles = StyleSheet.create({
     width: 312,
     height: 48,
     flexShrink: 0,
+  },
+  logoButtons: {
+    gap: 12,
+    alignItems: 'center',
+  },
+  logoRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
   actions: {
     gap: 12,

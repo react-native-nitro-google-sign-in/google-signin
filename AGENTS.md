@@ -18,13 +18,13 @@ Skill path: `skills/react-native-nitro-google-signin/` (`SKILL.md`, `reference.m
 - **npm:** `react-native-nitro-google-signin`
 - **Peer:** `react-native-nitro-modules` ≥ 0.36 (required); see `compatibility.json`. The error `code` is parsed from the text Nitro passes on (Android: fbjni `Throwable.toString()` plus stack trace; iOS: `String(describing:)`); if that changes, errors arrive without a code, never a crash
 - **API:** `GoogleOneTapSignIn`
-- **RN:** ≥ 0.76 · **Platforms:** Android, iOS · **Expo:** dev client only
+- **RN:** ≥ 0.76 · **Platforms:** Android, iOS, web · **Expo:** dev client only
 
 ## When editing this repo
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/` | TypeScript API and Nitro specs |
+| `src/` | TypeScript API and Nitro specs (`*.web.ts(x)` + `src/web/` = Google Identity Services web implementation) |
 | `android/`, `ios/` | Native code |
 | `plugin/` | Expo config plugin |
 | `skills/react-native-nitro-google-signin/` | Agent skill — keep in sync with API |

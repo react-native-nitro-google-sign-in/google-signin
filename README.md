@@ -316,6 +316,30 @@ Also exported: native [`GoogleSignInButton`](https://react-native-nitro-google-s
 
 Full types and parameters: [API reference](https://react-native-nitro-google-sign-in.github.io/docs/guide/api-reference).
 
+## Web
+
+On web (Expo web, react-native-web, or any bundler that resolves `.web` extensions) the same API runs on [Google Identity Services](https://developers.google.com/identity/gsi/web). No native code or Nitro is loaded; the GIS script is injected on first use.
+
+```ts
+GoogleOneTapSignIn.configure({ webClientId: 'XXX.apps.googleusercontent.com' }) // "autoDetect" is native-only
+```
+
+- Add your site origin under **Authorized JavaScript origins** for that web client in Google Cloud.
+- `signIn()` / `createAccount()` / `presentExplicitSignIn()` show One Tap and resolve `noSavedCredentialFound` when the browser can't show it. For a guaranteed UI, render `<GoogleSignInButton onSignInSuccess={...} />` (Google's official button).
+- `requestScopes()` opens a popup, so call it from a click handler. With `offlineAccess: true` it returns a `serverAuthCode` (and `accessToken: null`); otherwise an `accessToken`.
+- The signed-in user is kept in `localStorage`, so `getCurrentUser()` works after a reload until the ID token expires (about an hour). Access tokens are never stored. `signOut()` and `revokeAccess()` clear it.
+- Calling `signIn()` again while One Tap is still open replaces the open prompt, so it never gets stuck.
+- Two more buttons work on every platform: `GoogleLogoButton` (custom-drawn, logo with no background box; `theme` light/dark/neutral, `variant` standard/icon, `shape` rectangular/circular, `label`, `textStyle`; wire `onPress` yourself) and `WebGoogleSigninButton` (Google's web button; renders nothing on iOS/Android). Docs: [Buttons](https://react-native-nitro-google-sign-in.github.io/docs/guide/buttons).
+- Customize the button with `webOptions` (`theme`, `text`, `shape`, `size`, `width`, `locale`, `logoAlignment`, `type`); it is ignored on iOS and Android:
+
+  ![GoogleSignInButton on web with different webOptions](example-web/screenshots/web-buttons.png)
+
+  ![GoogleLogoButton and WebGoogleSigninButton on web](example-web/screenshots/example-screen-web.png)
+- `iosClientId` is ignored.
+- One component set on every platform: `GoogleOneTapSignIn`, `GoogleSignInButton`, `GoogleSignInButtonHost` and `useGoogleSignInFromButton` are exported on iOS, Android and web (`GoogleSignInButton` renders the native button or Google's web button). Web-only button tuning goes in `webOptions` (`type`, `theme`, `size`, `text`, `shape`, `width`, `locale`, `logoAlignment`) and is ignored natively. `onSignInError` reports a failed script load.
+- `checkPlayServices()` resolves once Google's client library has loaded and rejects with `PLAY_SERVICES_NOT_AVAILABLE` if it can't (offline, blocked by an extension).
+- Try it: [`example-web`](./example-web) runs the Expo example screen in the browser (`cd example-web && bun install && bun run web`).
+
 ## Example apps
 
 

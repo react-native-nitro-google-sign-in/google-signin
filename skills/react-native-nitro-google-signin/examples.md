@@ -14,6 +14,35 @@ GoogleOneTapSignIn.configure({
 GoogleOneTapSignIn.configure({ webClientId: 'autoDetect' })
 ```
 
+## Web — button with options
+
+```tsx
+<GoogleSignInButton
+  onSignInSuccess={(data) => {}}
+  onSignInError={(e) => {}}
+  webOptions={{ text: 'continue_with', shape: 'pill' }}
+/>
+```
+
+`webOptions` is ignored on iOS/Android.
+
+## Logo without a background box (all platforms)
+
+```tsx
+<GoogleLogoButton
+  theme="dark"
+  shape="circular"
+  label="Continue with Google"
+  onPress={() => GoogleOneTapSignIn.signIn()}
+/>
+```
+
+## Web-only Google button
+
+```tsx
+<WebGoogleSigninButton theme="filled_blue" text="continue_with" onError={console.warn} />
+```
+
 ## Sign out
 
 ```ts

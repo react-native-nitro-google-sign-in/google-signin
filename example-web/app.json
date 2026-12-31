@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Nitro Google Sign-In (Web)",
+    "slug": "nitro-google-signin-web",
+    "version": "1.0.0",
+    "platforms": ["web"],
+    "web": { "bundler": "metro" }
+  }
+}

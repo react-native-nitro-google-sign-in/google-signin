@@ -13,6 +13,18 @@ export {
   type GoogleSignInButtonViewMethods,
   type GoogleSignInButtonViewProps,
 } from './GoogleSignInButton'
+export {
+  GoogleLogoButton,
+  type GoogleLogoButtonProps,
+  type GoogleLogoButtonShape,
+  type GoogleLogoButtonTheme,
+  type GoogleLogoButtonVariant,
+} from './GoogleLogoButton'
+export {
+  WebGoogleSigninButton,
+  type WebGoogleSigninButtonProps,
+} from './WebGoogleSigninButton'
+export type { GoogleSignInButtonWebOptions } from './GoogleSignInButtonWebOptions'
 export { useGoogleSignInFromButton } from './hooks/useGoogleSignInFromButton'
 import { GoogleOneTapSignIn } from './GoogleOneTapSignIn'
 export {
