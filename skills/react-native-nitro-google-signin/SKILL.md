@@ -40,6 +40,7 @@ Requires RN ≥ 0.76. **Not Expo Go** — use `expo-dev-client`. Also runs on **
 | `getTokens` | After sign-in; throws `SIGN_IN_REQUIRED` if no session. iOS: call `clearCachedAccessToken` before retry after 401. Android: works in background tasks (no Activity) while scopes are granted |
 | `getCurrentUser` | Sync; returns user + `scopes` or `null`. Check scopes before `requestScopes` for existing users |
 | Web | `autoDetect` is rejected. `requestScopes` is a popup — call it from a click. `getCurrentUser()` survives reload via `localStorage` until the ID token expires; access tokens are memory-only. Prefer `<GoogleSignInButton />` for a guaranteed UI (One Tap can be suppressed by the browser) |
+| Buttons | `GoogleSignInButton` (native / Google's button on web, signs in itself), `GoogleLogoButton` (custom, no logo box, all platforms, you wire `onPress`), `WebGoogleSigninButton` (web only, `null` on native) |
 | Flow order | `checkPlayServices` → `signIn` → `createAccount` → `presentExplicitSignIn` |
 | Android `autoDetect` | Needs `google-services.json` + `com.google.gms.google-services` plugin |
 | iOS | `GoogleService-Info.plist` + `REVERSED_CLIENT_ID` URL scheme |

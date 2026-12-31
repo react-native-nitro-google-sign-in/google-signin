@@ -50,7 +50,17 @@ Errors thrown by the native side reach JS as `GoogleSignInError` with `code` set
 
 `GoogleSignInButton`, `useGoogleSignInFromButton`, `GOOGLE_SIGN_IN_BUTTON_HEIGHT` (48), `GOOGLE_SIGN_IN_BUTTON_WIDTH` (`standard` 230 / `wide` 312 / `icon` 48), `signInBehavior`: `credentialManager` | `buttonFlow` | `none`
 
-Web default is the `outline` theme for both color schemes (logo without a background box). `webOptions` (web only, ignored on iOS/Android): `type` `standard|icon`, `theme` `outline`, `size` `large|medium|small`, `text` `signin_with|signup_with|continue_with|signin`, `shape` `rectangular|pill|circle|square`, `width`, `locale`, `logoAlignment` `left|center`. `signInBehavior` / `loading` are ignored on web.
+Web `GoogleSignInButton` is always the `outline` theme (logo without a background box); `colorScheme` is ignored on web. `webOptions` (web only, ignored on iOS/Android): `type` `standard|icon`, `theme` `outline|filled_blue|filled_black`, `size` `large|medium|small`, `text` `signin_with|signup_with|continue_with|signin`, `shape` `rectangular|pill|circle|square`, `width`, `locale`, `logoAlignment` `left|center`. `signInBehavior` / `loading` are ignored on web.
+
+### `GoogleLogoButton` (all platforms)
+
+Custom-drawn, follows Google branding, logo has **no background box**. Pure React Native (same on iOS/Android/web). Only a button: wire `onPress` to `signIn()` / `createAccount()` / `presentExplicitSignIn()`.
+
+`label` (default `Sign in with Google`), `variant` `standard|icon`, `shape` `rectangular|circular`, `theme` `light|dark|neutral`, `textStyle` (Roboto 500 recommended), plus all `Pressable` props.
+
+### `WebGoogleSigninButton` (web only)
+
+Google's official web button; renders `null` on iOS/Android. Props = `webOptions` (`type`, `theme` `outline|filled_blue|filled_black`, `size`, `text`, `shape`, `width`, `locale`, `logoAlignment`) + `onError(error)`. `filled_*` themes show Google's white logo box.
 
 ## Google Cloud & config files (bare + Expo)
 

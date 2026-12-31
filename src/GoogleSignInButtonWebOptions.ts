@@ -7,8 +7,11 @@
 export interface GoogleSignInButtonWebOptions {
   /** `icon` renders the logo only. Defaults to `icon` when `size="icon"`, else `standard`. */
   type?: 'standard' | 'icon'
-  /** Only `outline` (plain logo, no box). Google's `filled_*` themes draw a white box behind the logo, so they are not offered. */
-  theme?: 'outline'
+  /**
+   * Defaults to `outline` (plain logo, no box). Google draws a white box behind the
+   * logo in `filled_blue` / `filled_black`; use `GoogleLogoButton` for a logo with no box.
+   */
+  theme?: 'outline' | 'filled_blue' | 'filled_black'
   /** Button height. Defaults to `large` (the 40px-tall GIS button). */
   size?: 'large' | 'medium' | 'small'
   text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin'
