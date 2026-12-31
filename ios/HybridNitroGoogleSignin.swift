@@ -86,17 +86,18 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
   private var configuredScopes: [String] = []
 
   func configure(params: OneTapConfigureParams) throws {
-    let resolvedWeb = try Self.resolveWebClientId(params.webClientId)
-    webClientId = resolvedWeb
+    let offlineAccess = params.offlineAccess ?? false
+    let resolvedWeb = try Self.resolveWebClientId(params.webClientId, required: offlineAccess)
 
     let iosClientId = Self.variantToString(params.iosClientId)
       ?? Self.readPlistString(key: "CLIENT_ID")
     guard let iosClientId, !iosClientId.isEmpty else {
       throw GoogleSignInNativeError.notConfigured
     }
+    self.webClientId = resolvedWeb
     self.iosClientId = iosClientId
 
-    offlineAccess = params.offlineAccess ?? false
+    self.offlineAccess = offlineAccess
     configuredNonce = Self.variantToString(params.nonce)
     configuredScopes = Self.variantToStringArray(params.scopes)
     let hostedDomain = Self.variantToString(params.hostedDomain)
@@ -629,7 +630,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
   }
 
   private func ensureConfigured() throws {
-    guard configured, webClientId != nil else {
+    guard configured, iosClientId != nil else {
       throw GoogleSignInNativeError.notConfigured
     }
   }
@@ -648,14 +649,17 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
     }
   }
 
-  private static func resolveWebClientId(_ configuredId: String) throws -> String {
+  private static func resolveWebClientId(_ configuredId: String, required: Bool) throws -> String? {
     if configuredId != "autoDetect" {
       return configuredId
     }
-    if let fromPlist = readPlistString(key: "WEB_CLIENT_ID") {
+    if let fromPlist = readPlistString(key: "WEB_CLIENT_ID"), !fromPlist.isEmpty {
       return fromPlist
     }
-    throw GoogleSignInNativeError.notConfigured
+    if required {
+      throw GoogleSignInNativeError.notConfigured
+    }
+    return nil
   }
 
   private static func readPlistString(key: String) -> String? {

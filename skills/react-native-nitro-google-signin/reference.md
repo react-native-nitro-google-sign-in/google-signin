@@ -13,8 +13,8 @@ Full types: https://react-native-nitro-google-sign-in.github.io/docs/guide/api-r
 
 | Method                           | Description                                                                                          |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `configure(params)`              | Required first. `webClientId` string or `'autoDetect'`; iOS needs `iosClientId` or plist `CLIENT_ID` |
-| `checkPlayServices(showDialog?)` | Android Play Services; iOS no-op; web: loads the Google script, rejects `PLAY_SERVICES_NOT_AVAILABLE` if it can't                  |
+| `configure(params)`              | Required first. `webClientId` string or `'autoDetect'`; iOS needs `iosClientId` or plist `CLIENT_ID` (and `webClientId` / plist `WEB_CLIENT_ID` only when `offlineAccess: true`) |
+| `checkPlayServices(showDialog?)` | Android Play Services; iOS no-op; web: loads the Google script, rejects `PLAY_SERVICES_NOT_AVAILABLE` if it can't |
 | `signIn()`                       | Android: authorized CredMan accounts; iOS: current user or restore                                   |
 | `createAccount()`                | All accounts / interactive                                                                           |
 | `presentExplicitSignIn()`        | Explicit Sign in with Google UI (Android dialog)                                                     |
