@@ -55,6 +55,29 @@ enum GoogleSignInNativeError: Error, LocalizedError, CustomStringConvertible {
 }
 
 class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
+  /// AppAuth reports `OIDErrorCodeBrowserOpenError` ("Unable to open Safari.") when the system
+  /// web authentication session cannot start, typically because the app is not in the
+  /// foreground/active or the presenting view controller is not in a window yet.
+  private static let appAuthGeneralErrorDomain = "org.openid.appauth.general"
+  private static let appAuthBrowserOpenErrorCode = -4
+
+  static func startFailure(from error: NSError) -> GoogleSignInNativeError {
+    // GIDSignIn may surface the AppAuth error directly or wrap it as the underlying error.
+    let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError
+    let isBrowserOpenError = [error, underlying].contains { candidate in
+      candidate?.domain == appAuthGeneralErrorDomain
+        && candidate?.code == appAuthBrowserOpenErrorCode
+    }
+    if isBrowserOpenError {
+      return .oneTapStartFailed(
+        "\(error.localizedDescription) The system web sign-in session could not be started, "
+          + "usually because the app was not active or no window was presenting. "
+          + "Make sure the app is in the foreground and retry."
+      )
+    }
+    return .oneTapStartFailed(error.localizedDescription)
+  }
+
   private var configured = false
   private var webClientId: String?
   private var iosClientId: String?
@@ -63,17 +86,18 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
   private var configuredScopes: [String] = []
 
   func configure(params: OneTapConfigureParams) throws {
-    let resolvedWeb = try Self.resolveWebClientId(params.webClientId)
-    webClientId = resolvedWeb
+    let offlineAccess = params.offlineAccess ?? false
+    let resolvedWeb = try Self.resolveWebClientId(params.webClientId, required: offlineAccess)
 
     let iosClientId = Self.variantToString(params.iosClientId)
       ?? Self.readPlistString(key: "CLIENT_ID")
     guard let iosClientId, !iosClientId.isEmpty else {
       throw GoogleSignInNativeError.notConfigured
     }
+    self.webClientId = resolvedWeb
     self.iosClientId = iosClientId
 
-    offlineAccess = params.offlineAccess ?? false
+    self.offlineAccess = offlineAccess
     configuredNonce = Self.variantToString(params.nonce)
     configuredScopes = Self.variantToStringArray(params.scopes)
     let hostedDomain = Self.variantToString(params.hostedDomain)
@@ -247,7 +271,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
               return
             }
             continuation.resume(
-              throwing: GoogleSignInNativeError.oneTapStartFailed(error.localizedDescription)
+              throwing: Self.startFailure(from: error)
             )
             return
           }
@@ -299,6 +323,9 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
 
   /// Maps known `GIDSignIn` errors to API responses. Returns `nil` if the error should be thrown.
   private static func response(forSignInError error: NSError) -> OneTapResponse? {
+    // Error codes overlap with other domains (e.g. AppAuth's -5 network error equals
+    // GIDSignInError.canceled), so only map errors that originate from GoogleSignIn.
+    guard error.domain == GIDSignInError.errorDomain else { return nil }
     switch error.code {
     case GIDSignInError.hasNoAuthInKeychain.rawValue:
       return noSavedCredential()
@@ -531,7 +558,8 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
     error: Error?
   ) {
     if let error = error as NSError? {
-      if error.code == GIDSignInError.canceled.rawValue {
+      let isGoogleSignInError = error.domain == GIDSignInError.errorDomain
+      if isGoogleSignInError && error.code == GIDSignInError.canceled.rawValue {
         continuation.resume(
           returning: OneTapAuthorizationResult(
             accessToken: optionalStringVariant(nil),
@@ -540,7 +568,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
         )
         return
       }
-      if error.code == GIDSignInError.scopesAlreadyGranted.rawValue {
+      if isGoogleSignInError && error.code == GIDSignInError.scopesAlreadyGranted.rawValue {
         let user = result?.user ?? GIDSignIn.sharedInstance.currentUser
         continuation.resume(
           returning: OneTapAuthorizationResult(
@@ -551,7 +579,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
         return
       }
       continuation.resume(
-        throwing: GoogleSignInNativeError.oneTapStartFailed(error.localizedDescription)
+        throwing: Self.startFailure(from: error)
       )
       return
     }
@@ -602,7 +630,7 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
   }
 
   private func ensureConfigured() throws {
-    guard configured, webClientId != nil else {
+    guard configured, iosClientId != nil else {
       throw GoogleSignInNativeError.notConfigured
     }
   }
@@ -621,14 +649,17 @@ class HybridNitroGoogleSignin: HybridNitroGoogleSigninSpec {
     }
   }
 
-  private static func resolveWebClientId(_ configuredId: String) throws -> String {
+  private static func resolveWebClientId(_ configuredId: String, required: Bool) throws -> String? {
     if configuredId != "autoDetect" {
       return configuredId
     }
-    if let fromPlist = readPlistString(key: "WEB_CLIENT_ID") {
+    if let fromPlist = readPlistString(key: "WEB_CLIENT_ID"), !fromPlist.isEmpty {
       return fromPlist
     }
-    throw GoogleSignInNativeError.notConfigured
+    if required {
+      throw GoogleSignInNativeError.notConfigured
+    }
+    return nil
   }
 
   private static func readPlistString(key: String) -> String? {

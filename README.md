@@ -139,7 +139,7 @@ See [Expo setup](https://react-native-nitro-google-sign-in.github.io/docs/setup/
 
 1. Create OAuth clients in [Google Cloud Console](https://console.cloud.google.com/): **Web**, **Android**, and **iOS**.
 2. **Android**: add your app SHA-1 and package name; apply the Google Services plugin so `default_web_client_id` is generated, or pass `webClientId` explicitly.
-3. **iOS**: add `GoogleService-Info.plist`, URL scheme (`REVERSED_CLIENT_ID`), and optionally `WEB_CLIENT_ID` for `webClientId: 'autoDetect'`.
+3. **iOS**: add `GoogleService-Info.plist` and URL scheme (`REVERSED_CLIENT_ID`). `WEB_CLIENT_ID` in the plist is only required when using `webClientId: 'autoDetect'` with `offlineAccess: true`.
 
 Step-by-step: [Google Cloud & config files](https://react-native-nitro-google-sign-in.github.io/docs/setup/google-cloud) · [Android](https://react-native-nitro-google-sign-in.github.io/docs/setup/android) · [iOS](https://react-native-nitro-google-sign-in.github.io/docs/setup/ios).
 
